@@ -160,23 +160,27 @@ def triangolo(lato, r):
     t = poligono([(-lato / 2, -h / 3), (lato / 2, -h / 3), (0, 2 * h / 3)])
     return t.offset(-r, R).offset(r, R)
 
-def fetta_pane(pane2d, h, z):
-    """Fetta di pane con spigoli smussati."""
-    return (estrudi(pane2d.offset(-1.4, R), h, z) + estrudi(pane2d, h - 2.4, z + 1.2)).hull()
+def fetta_pane(pane2d, h, z, sotto=True, sopra=True):
+    """Fetta di pane con spigoli smussati (sotto e/o sopra)."""
+    z0 = z + (1.2 if sotto else 0); z1 = z + h - (1.2 if sopra else 0)
+    return (estrudi(pane2d.offset(-1.4, R), h, z) + estrudi(pane2d, z1 - z0, z0)).hull()
 
 def sandwich():
     lato = 70
     pane2d = triangolo(lato, 7)
     h = lato * np.sqrt(3) / 2
     parti = []
-    pane_sotto = fetta_pane(pane2d, 6.0, 0)
+    pane_sotto = fetta_pane(pane2d, 6.0, 0, sopra=False)     # piatto sopra: regge il ripieno
     pane_sotto = incidi_logo_sotto(pane_sotto, pane2d, 38, centro=(0, -1.5))
     parti.append(("pane_chiaro", pane_sotto)); z = 6.0
-    prosc = estrudi(ondulato_triangolo(lato + 4.5, 1.3, 6), 2.6, z); z += 2.6
+    # ogni strato sporge al massimo 0,9 mm oltre quello sotto: niente parti nel vuoto
+    prosc2d = ondulato_triangolo(lato + 4.5, 1.3, 6) ^ pane2d.offset(0.9, R)
+    prosc = estrudi(prosc2d, 2.6, z); z += 2.6
     parti.append(("prosciutto", prosc))
-    form = estrudi(triangolo(lato + 2, 3).rotate(7), 2.0, z); z += 2.0
+    form2d = triangolo(lato + 2, 3).rotate(7) ^ prosc2d.offset(0.9, R)
+    form = estrudi(form2d, 2.0, z); z += 2.0
     parti.append(("formaggio", form))
-    insal = estrudi(ondulato_triangolo(lato + 6, 2.4, 6), 2.8, z); z += 2.8
+    insal = estrudi(ondulato_triangolo(lato + 6, 2.4, 6) ^ form2d.offset(0.9, R), 2.8, z); z += 2.8
     parti.append(("insalata", insal))
     parti.append(("pane_chiaro", fetta_pane(pane2d, 6.0, z))); z += 6.0
     # stecchino al baricentro con oliva e anellino in cima: si appende da qui
@@ -214,7 +218,8 @@ BASE_H, RILIEVO1, RILIEVO2 = 4.0, 1.0, 0.8   # base, dettagli bianchi, dettagli 
 def piatto(sagoma, foro, bianchi, neri, logo_larg, logo_c=(0, 0), colore_base="rosso"):
     base = estrudi(sagoma - foro, BASE_H)
     base = incidi_logo_sotto(base, sagoma - foro.offset(2, R), logo_larg, logo_c)
-    b = estrudi((bianchi ^ sagoma) - foro, RILIEVO1, BASE_H - 0.01)
+    # il bianco sta anche sotto ogni dettaglio nero: niente parti sospese
+    b = estrudi(((bianchi + neri.offset(0.4, R)) ^ sagoma) - foro, RILIEVO1, BASE_H - 0.01)
     n = estrudi((neri ^ sagoma) - foro, RILIEVO2, BASE_H + RILIEVO1 - 0.02)
     return [(colore_base, base), ("bianco", b), ("nero", n)]
 
@@ -502,6 +507,22 @@ def cambi_colore(parti, strato=0.2):
             unite.append(f)
     return unite
 
+def controlla_appoggio(nome, parti, sporgenza=1.0):
+    """Ogni fascia di colore deve poggiare su ciò che c'è sotto: la sua sezione più bassa
+    deve stare dentro la sezione appena sotto, allargata della sporgenza ammessa."""
+    tutto = Manifold()
+    for _, m in parti: tutto = tutto + m
+    problemi = []
+    for col, m in parti:
+        b = m.bounding_box()
+        if b[2] < 0.05: continue                       # appoggiato sul piatto
+        sopra = m.slice(b[2] + 0.05)
+        sotto = tutto.slice(b[2] - 0.05).offset(sporgenza, R)
+        vuoto = (sopra - sotto).area()
+        if vuoto > 0.5:
+            problemi.append(f"{col} a {b[2]:.1f} mm: {vuoto:.1f} mm2 sospesi")
+    return problemi
+
 def esporta_stampa(nome, parti, cartella):
     os.makedirs(cartella, exist_ok=True)
     if nome in NOMI_KIT:   # ogni pezzo è un oggetto a sé: si stampa solo quello che serve
@@ -514,6 +535,8 @@ def esporta_stampa(nome, parti, cartella):
         scrivi_3mf(os.path.join(cartella, f"{nome}_tutti_i_pezzi.3mf"), ogg)
         return {"tipo": "a pezzi", "pezzi": [{"pezzo": n, "colore": c} for (c, _), n in zip(parti, NOMI_KIT[nome])]}
     fasce = cambi_colore(parti)
+    probl = controlla_appoggio(nome, parti)
+    assert not probl, f"{nome}: parti sospese -> " + "; ".join(probl)
     unite = {}
     for col, m in parti: unite[col] = unite[col] + m if col in unite else m
     scrivi_3mf(os.path.join(cartella, f"{nome}.3mf"), [(nome, [(c, c, m) for c, m in unite.items()], (0, 0))])
