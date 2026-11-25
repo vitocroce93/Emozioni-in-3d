@@ -1,4 +1,4 @@
-# Filamenti per i lavori PIN-UP Cafe (Bambu Lab P2S)
+# Filamenti per i lavori PIN-UP Cafe (Bambu Lab P2S + AMS 4 slot)
 
 Spunta quelli che hai già. Tutti PLA 1,75 mm, bobina da 1 kg.
 Per il cibo consiglio il **PLA Matte**: ha un aspetto meno "plastica" e più realistico. Il PLA Basic va benissimo per i dettagli e costa uguale.
@@ -19,7 +19,7 @@ Per il cibo consiglio il **PLA Matte**: ha un aspetto meno "plastica" e più rea
 
 Per risparmiare (9 colori invece di 11):
 
-- **oliva** con lo stesso verde dell'insalata;
+- **oliva** con lo stesso verde dell'insalata (il tramezzino a strati ora è già fatto così, per stare nei 4 slot dell'AMS);
 - **pane dell'hamburger** con il beige (sarà più chiaro, tipo panino al latte).
 
 ## Quanto filamento serve (stima)

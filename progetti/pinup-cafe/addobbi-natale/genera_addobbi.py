@@ -183,7 +183,7 @@ def sandwich():
     stecco = Manifold.cylinder(15, 1.2, 1.2, 24).translate([0, 0, z - 0.01])   # appoggiato: niente verde negli strati del pane
     oliva = Manifold.sphere(1.0, 40).scale([4.6, 4.6, 5.4]).translate([0, 0, z + 9.5])
     anello = Manifold.revolve(cerchio(1.6, (4.0, 0)), 0, 360).rotate([90, 0, 0]).translate([0, 0, z + 9.5 + 5.4 + 3.6])
-    parti.append(("oliva", stecco + oliva + anello))
+    parti.append(("insalata", stecco + oliva + anello))   # stesso verde dell insalata: 4 colori, entra nell AMS
     return parti   # non unire: i due pani stanno in fasce di quota diverse
 
 def ondulato_triangolo(lato, amp, onde_per_lato):
