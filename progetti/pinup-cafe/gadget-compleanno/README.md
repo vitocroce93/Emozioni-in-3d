@@ -74,6 +74,20 @@ Controlli sul modello: nessuna compenetrazione tra i 25 pezzi; tirando una perli
 
 Controlli: serpente, drago e hot dog senza compenetrazioni da dritti e piegati, snodi che trattengono; colori appoggiati (tranne i ponti voluti dell'hot dog).
 
+## Versioni TONDE: serpente, hot dog, calamaro
+
+![Tondi](rendering/tondi_tavola.jpg)
+
+| File | Misure | Colori | Note |
+|---|---|---|---|
+| `stampa/serpente_tondo.3mf` + `serpente_tondo_occhi.3mf` | 201 × 26 × 14,5 mm | corpo a piacere; occhi bianco + pupilla nera | testa triangolare bombata, corpo a tubo affusolato, coda a punta; 12 snodi ±28°; logo Emozioni in 3D sotto la testa |
+| `stampa/hotdog_tondo.3mf` | 103 × 26 × 18,8 mm | pane 0–8 → wurstel 8–18 → senape 18–18,8 | linea PIN-UP; wurstel tondo sul panino tondo; 7 snodi ±10°; logo PIN-UP inciso sotto |
+| `stampa/calamaro.3mf` + `calamaro_occhi.3mf` | 29 × 31 × 87 mm | corpo a piacere; occhi bianco + nero | mantello a punta con pinne, anellino in cima, 10 tentacoli da 4 perline (2 con la paletta); colonnina centrale da staccare |
+
+- **Come fa a essere tondo e stampabile:** ogni segmento è "scolpito" da un tubo con sezione a goccia (base piatta stretta, fianchi a 45°, cupola sopra). Gli snodi stanno nella parte bassa (0–7 mm nel serpente, 0–8 nell'hot dog); sopra, il segmento precedente fa da **tetto** sopra la testa dello snodo (piccolo ponte di ~5–6 mm).
+- **Occhi a parte:** si infilano a pressione nei fori (perno Ø 3,0 in foro Ø 3,2), così il corpo resta di un colore per strato.
+- Controlli: nessuna compenetrazione da dritti e piegati, snodi e perline che trattengono.
+
 ## Rigenerare
 
 ```bash
@@ -83,6 +97,8 @@ python3 snodati.py pose       # pose per i rendering
 python3 portachiavi_polpo.py  # (e 'posa' per i rendering; render_pk.py)
 python3 snodati2.py [pose]    # serpente, drago, hot dog
 python3 patatine_ciondolo.py
+python3 rotondi.py [pose]     # serpente e hot dog tondi
+python3 calamaro.py [posa]
 blender -b -P render_gadget.py -- coppia out.png 96          # chiuso | esteso | coppia | sotto
 blender -b -P render_snodati.py -- polpo coppia out.png 80   # pesce | polpo ; dritto | piegato | coppia
 ```

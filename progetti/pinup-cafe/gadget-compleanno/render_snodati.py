@@ -11,7 +11,8 @@ sc.render.resolution_x, sc.render.resolution_y = (1600, 900) if POSA == "coppia"
 sc.view_settings.view_transform = "Filmic"; sc.view_settings.look = "Medium High Contrast"; sc.view_settings.exposure = -0.3
 COL = {"azzurro": "#2E8FD0", "arancio": "#E8742A", "bianco": "#F4F4F0", "nero": "#202020", "verde": "#3FA34D",
        "viola": "#7B3FC4", "pane": "#D9A04E", "wurstel": "#B4472E", "senape": "#F2C230"}
-LARGHI = {"serpente": 1.0, "drago": 1.1, "hotdog": 0.8}
+LARGHI = {"serpente": 1.0, "drago": 1.1, "hotdog": 0.8, "serpentetondo": 0.85, "hotdogtondo": 0.75}
+ELEV = {"serpentetondo": 0.75, "hotdogtondo": 0.75}
 def rgb(h):
     h = h.lstrip("#"); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     return [((x + 0.055) / 1.055) ** 2.4 if x > 0.04045 else x / 12.92 for x in c] + [1]
@@ -48,5 +49,5 @@ else:
 luce("key", (-1.4, -1.8, 2.6), 260, 1.6, (1, 0.95, 0.88)); luce("fill", (1.8, -1.0, 1.4), 90, 2.0, (0.9, 0.95, 1)); luce("rim", (0.4, 1.8, 2.0), 140, 1.5)
 c = bpy.data.cameras.new("c"); c.lens = 50
 cam = bpy.data.objects.new("c", c); bpy.context.collection.objects.link(cam)
-cam.location = (0, -dist * 0.55, dist); cam.rotation_euler = (Vector((0, 0, 0)) - cam.location).to_track_quat("-Z", "Y").to_euler(); sc.camera = cam
+e_ = ELEV.get(CHI, 0.55); cam.location = (0, -dist * e_ * 1.25, dist * (1.0 if e_ == 0.55 else 0.8)); cam.rotation_euler = (Vector((0, 0, 0)) - cam.location).to_track_quat("-Z", "Y").to_euler(); sc.camera = cam
 sc.render.filepath = OUT; bpy.ops.render.render(write_still=True)
