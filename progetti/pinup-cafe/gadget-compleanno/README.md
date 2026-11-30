@@ -61,6 +61,19 @@ Testa tonda Ø 27 mm con anellino, occhioni a parte, 8 tentacoli da 3 perline ch
 
 Controlli sul modello: nessuna compenetrazione tra i 25 pezzi; tirando una perlina il perno la trattiene; c'è gioco per dondolare.
 
+## Serpente, drago, hot dog snodati e patatine ciondolo
+
+![Nuovi gadget](rendering/nuovi_gadget_tavola.jpg)
+
+| File | Misure | Colori (un colore per strato) | Note |
+|---|---|---|---|
+| `stampa/serpente_snodato.3mf` | 188 × 23 × 9,8 mm | corpo 0–8 mm → bianco 8–9 → nero 9–9,8 | 14 snodi ±28°; logo Emozioni in 3D sotto la testa; colore del corpo a piacere |
+| `stampa/drago_snodato.3mf` | ~190 × 80 × 9,8 mm | corpo → bianco (occhi, venature ali) → nero | 9 snodi ±28°; corna e ali sulla parte davanti; logo sotto |
+| `stampa/hotdog_snodato.3mf` | 110 × 30 × 8,8 mm | pane 0–5 → wurstel 5–8 → senape 8–8,8 | linea PIN-UP; 7 snodi ±15°; logo PIN-UP inciso sotto. Sopra ogni snodo il wurstel fa un piccolo **ponte** (~6 mm) che le Bambu stampano senza supporti |
+| `stampa/patatine_ciondolo.3mf` | 27 × 15 × 47 mm | rosso 0–22 → bianco 22–27 → giallo 27–47 | linea PIN-UP; stemma tondo PIN-UP inciso sul davanti; anellino per il portachiavi |
+
+Controlli: serpente, drago e hot dog senza compenetrazioni da dritti e piegati, snodi che trattengono; colori appoggiati (tranne i ponti voluti dell'hot dog).
+
 ## Rigenerare
 
 ```bash
@@ -68,6 +81,8 @@ python3 hamburger_antistress.py
 python3 snodati.py            # 3MF di pesciolino e polpo
 python3 snodati.py pose       # pose per i rendering
 python3 portachiavi_polpo.py  # (e 'posa' per i rendering; render_pk.py)
+python3 snodati2.py [pose]    # serpente, drago, hot dog
+python3 patatine_ciondolo.py
 blender -b -P render_gadget.py -- coppia out.png 96          # chiuso | esteso | coppia | sotto
 blender -b -P render_snodati.py -- polpo coppia out.png 80   # pesce | polpo ; dritto | piegato | coppia
 ```

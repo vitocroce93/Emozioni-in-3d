@@ -9,7 +9,9 @@ sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; s
 sc.cycles.use_denoising = False; sc.cycles.filter_width = 1.8
 sc.render.resolution_x, sc.render.resolution_y = (1600, 900) if POSA == "coppia" else (1100, 1100)
 sc.view_settings.view_transform = "Filmic"; sc.view_settings.look = "Medium High Contrast"; sc.view_settings.exposure = -0.3
-COL = {"azzurro": "#2E8FD0", "arancio": "#E8742A", "bianco": "#F4F4F0", "nero": "#202020"}
+COL = {"azzurro": "#2E8FD0", "arancio": "#E8742A", "bianco": "#F4F4F0", "nero": "#202020", "verde": "#3FA34D",
+       "viola": "#7B3FC4", "pane": "#D9A04E", "wurstel": "#B4472E", "senape": "#F2C230"}
+LARGHI = {"serpente": 1.0, "drago": 1.1, "hotdog": 0.8}
 def rgb(h):
     h = h.lstrip("#"); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     return [((x + 0.055) / 1.055) ** 2.4 if x > 0.04045 else x / 12.92 for x in c] + [1]
@@ -34,7 +36,13 @@ w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
 w.node_tree.nodes["Background"].inputs[0].default_value = rgb("#F2ECE3"); w.node_tree.nodes["Background"].inputs[1].default_value = 0.6
 bpy.ops.mesh.primitive_plane_add(size=20); bpy.context.object.data.materials.append(mat("tavolo", "#EDE6DC", 0.8))
 if POSA == "coppia":
-    carica("dritto", -0.62, 0); carica("piegato", 0.62, 0); dist = 3.0
+    k = LARGHI.get(CHI, 0.62)
+    if CHI in LARGHI:
+        carica("dritto", 0, 0); bpy.data.objects["dritto"].location = (0, 0.32 * k + 0.05, 0)
+        carica("piegato", 0, 0); bpy.data.objects["piegato"].location = (0, -0.32 * k - 0.05, 0)
+        dist = 2.6 * k + 0.9
+    else:
+        carica("dritto", -0.62, 0); carica("piegato", 0.62, 0); dist = 3.0
 else:
     carica(POSA, 0, 0); dist = 1.9
 luce("key", (-1.4, -1.8, 2.6), 260, 1.6, (1, 0.95, 0.88)); luce("fill", (1.8, -1.0, 1.4), 90, 2.0, (0.9, 0.95, 1)); luce("rim", (0.4, 1.8, 2.0), 140, 1.5)
