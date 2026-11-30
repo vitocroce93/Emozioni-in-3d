@@ -42,12 +42,32 @@ Consumo stimato: 70–100 g, 3–5 ore (il valore esatto lo dà Bambu Studio). P
 
 **Controlli fatti sul modello:** nessuna compenetrazione da dritti e con ogni snodo piegato a ±27°; tirando un segmento di 1,2 mm in fuori o di 1,4 mm in su la testa dello snodo tocca la sede (non si sfila); colori tutti appoggiati.
 
+## Portachiavi polpo con tentacoli a perline
+
+![Portachiavi polpo](rendering/portachiavi_polpo.jpg)
+
+Testa tonda Ø 27 mm con anellino, occhioni a parte, 8 tentacoli da 3 perline che penzolano. Altezza ~61 mm (con il supporto).
+
+| File | Cosa | Colori |
+|---|---|---|
+| `stampa/portachiavi_polpo.3mf` | polpo intero, già montato | un colore (giallo, viola, verde acqua…) |
+| `stampa/portachiavi_polpo_occhi.3mf` | 2 occhi | bianco, poi nero per la pupilla (cambio a 3,0 mm) |
+
+- **In piedi, senza supporti di Bambu Studio**: le perline si stampano una sopra l'altra; ognuna ha sotto un **perno a rombo** (due coni a 45°) chiuso nella camera della perlina sotto, più largo del foro: dondola e sale/scende ma non si stacca.
+- La testa è sferica fino a 45° sotto l'equatore e poi a cono: tutte le sporgenze sono a 45°.
+- **Colonnina centrale = supporto da staccare**: regge la testa durante la stampa. Dopo la stampa si spezza con le dita nel collo sottile (Ø 1,8 mm) sotto la testa.
+- Gioco 0,4 mm. Strato 0,2 mm (non di più), appena stampato muovi tutti i tentacoli.
+- **Occhi**: si infilano a pressione nei due fori della testa (perno Ø 3,0 in foro Ø 3,2: con una goccia di colla restano fissi).
+
+Controlli sul modello: nessuna compenetrazione tra i 25 pezzi; tirando una perlina il perno la trattiene; c'è gioco per dondolare.
+
 ## Rigenerare
 
 ```bash
 python3 hamburger_antistress.py
 python3 snodati.py            # 3MF di pesciolino e polpo
 python3 snodati.py pose       # pose per i rendering
+python3 portachiavi_polpo.py  # (e 'posa' per i rendering; render_pk.py)
 blender -b -P render_gadget.py -- coppia out.png 96          # chiuso | esteso | coppia | sotto
 blender -b -P render_snodati.py -- polpo coppia out.png 80   # pesce | polpo ; dritto | piegato | coppia
 ```
