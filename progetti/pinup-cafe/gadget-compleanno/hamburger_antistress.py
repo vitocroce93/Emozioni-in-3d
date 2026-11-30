@@ -9,7 +9,8 @@ può uscire dalla guida, quindi le fette restano sempre collegate.
 Si stampa in un pezzo unico già montato (print-in-place), in piedi, senza supporti:
 tutte le superfici che guardano in giù sono inclinate di 45 gradi.
 
-Colori a strati (un colore per strato, 4 slot AMS): pane, carne, formaggio, insalata, pane.
+Colori a strati (un colore per strato, 4 slot AMS): pane, carne, insalata, pomodoro, pane.
+Sotto c'è inciso il logo "Emozioni in 3D".
 Uso: python3 hamburger_antistress.py
 """
 import json, os, sys
@@ -32,8 +33,11 @@ GIOCO = 0.35                 # gioco tra fungo e guida
 STELO_D, TESTA_D, TESTA_H, COLLO_H = 4.6, 8.4, 2.0, 1.6
 ANG = 45.0                   # inclinazione del taglio
 
-# quote (mm) degli strati dell'hamburger, dal piatto in su
-Z_PANE1, Z_CARNE, Z_FORM, Z_INS, Z_TOP = 12.0, 22.0, 24.8, 28.6, 54.0
+# quote (mm) degli strati, dal piatto in su: pane | carne | insalata | pomodoro | pane
+Z_PANE1, Z_CARNE, Z_INS, Z_POM, Z_TOP = 12.0, 21.0, 25.0, 28.6, 54.0
+LOGO_LARGO = 34.0            # logo "Emozioni in 3D" inciso sotto
+sys.path.insert(0, os.path.join(QUI, "..", "..", "..", "strumenti"))
+from marchio import logo_emozioni  # noqa: E402
 
 def forma():
     r = DIAM / 2
@@ -43,12 +47,16 @@ def forma():
     parti.append(("pane", rivoluzione(pb)))
     carne2d = arrotonda(contorno_ondulato(r + 0.35, 0.5, 21), 0.4) ^ cerchio(r + 0.85)
     parti.append(("carne", estrudi(carne2d, Z_CARNE - Z_PANE1, Z_PANE1)))
-    form = arrotonda(CrossSection.square([2 * r + 0.6, 2 * r + 0.6], center=True).rotate(12), 4.0) ^ carne2d.offset(0.85, R)
-    parti.append(("formaggio", estrudi(form, Z_FORM - Z_CARNE, Z_CARNE)))
-    parti.append(("insalata", estrudi(contorno_ondulato(r + 1.2, 1.2, 13) ^ form.offset(0.85, R), Z_INS - Z_FORM, Z_FORM)))
-    a, b = r, Z_TOP - Z_INS
-    prof = [(0, Z_INS), (a - 0.8, Z_INS)] + [(a * np.cos(t), Z_INS + 0.8 + (b - 0.8) * np.sin(t)) for t in np.linspace(0, np.pi / 2, 40)][1:]
+    ins2d = contorno_ondulato(r + 1.3, 1.3, 13) ^ carne2d.offset(0.7, R)
+    parti.append(("insalata", estrudi(ins2d, Z_INS - Z_CARNE, Z_CARNE)))
+    pom2d = cerchio(r + 0.2) ^ ins2d.offset(0.85, R)
+    parti.append(("pomodoro", estrudi(pom2d, Z_POM - Z_INS, Z_INS)))
+    a, b = r, Z_TOP - Z_POM
+    prof = [(0, Z_POM), (a - 0.8, Z_POM)] + [(a * np.cos(t), Z_POM + 0.8 + (b - 0.8) * np.sin(t)) for t in np.linspace(0, np.pi / 2, 40)][1:]
     parti.append(("pane", rivoluzione(prof)))
+    # firma "Emozioni in 3D" incisa sotto (specchiata: si legge girando l'hamburger)
+    logo = logo_emozioni(LOGO_LARGO).mirror([1, 0])
+    parti[0] = ("pane", parti[0][1] - estrudi(logo, 0.61, -0.01))
     return parti
 
 # --- sistema "ruotato": i piani di taglio diventano orizzontali (z')
@@ -132,8 +140,8 @@ def costruisci(esteso=False, torsione=0.0):
 
 def per_colore(fette):
     """Divide le fette per fasce di quota (colori) nel sistema di stampa."""
-    bande = [("pane", -50, Z_PANE1), ("carne", Z_PANE1, Z_CARNE), ("formaggio", Z_CARNE, Z_FORM),
-             ("insalata", Z_FORM, Z_INS), ("pane", Z_INS, 500)]
+    bande = [("pane", -50, Z_PANE1), ("carne", Z_PANE1, Z_CARNE), ("insalata", Z_CARNE, Z_INS),
+             ("pomodoro", Z_INS, Z_POM), ("pane", Z_POM, 500)]
     big = 400
     out = []
     for col, a, b in bande:
@@ -178,13 +186,13 @@ def main():
     import glob
     for f in glob.glob(os.path.join(QUI, "parti", "r_*.stl")): os.remove(f)
     for i, f in enumerate(fette):
-        for col, m in per_colore([f]):
+        for j, (col, m) in enumerate(per_colore([f])):     # j: i due "pane" (sotto e sopra) restano file distinti
             if m.volume() < 0.01: continue
-            salva(m, f"r_chiuso_{i:02d}_{col}.stl")
-            salva(ruota_su(tr[i](ruota_giu(m))), f"r_esteso_{i:02d}_{col}.stl")
+            salva(m, f"r_chiuso_{i:02d}_{j}_{col}.stl")
+            salva(ruota_su(tr[i](ruota_giu(m))), f"r_esteso_{i:02d}_{j}_{col}.stl")
     scrivi_3mf(os.path.join(QUI, "stampa", "hamburger_antistress.3mf"),
                [("hamburger_antistress", [(f"{i}_{c}", c, m) for i, (c, m) in enumerate(colori)], (0, 0))])
-    json.dump({"bande": [[c, a, b] for c, a, b in [("pane", -50, Z_PANE1), ("carne", Z_PANE1, Z_CARNE), ("formaggio", Z_CARNE, Z_FORM), ("insalata", Z_FORM, Z_INS), ("pane", Z_INS, 500)]],
+    json.dump({
                "n_fette": len(fette)}, open(os.path.join(QUI, "parti", "info.json"), "w"))
 
 if __name__ == "__main__":
