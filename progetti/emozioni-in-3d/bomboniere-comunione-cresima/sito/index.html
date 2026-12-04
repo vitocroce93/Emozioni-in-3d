@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emozioni in 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Nunito+Sans:wght@400;600;700&family=Tinos:ital,wght@1,700&family=Arimo:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, tender: a family shop for First Communion and Confirmation favours, calm and precise
+   IDEA the ribbon tag tied to a bag of sugared almonds: white card, copper thread, blush paper
+   PICTURE the real favours, photographed in a row; then the configurator's live favour, drawn large
+   COLOUR white ground, blush "confetto" field, copper from the logo as the single accent, cocoa ink
+   TYPE Fraunces for titles (soft serif like the logo lettering) + Nunito Sans; Tinos/Arimo only inside the favour preview
+   LAYOUT laptop: hero photo band full width with title over its quiet sky; catalogue grid; configurator preview left, controls right. Phone: title, photo, then everything stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1c1513);--ink:light-dark(#33241f,#f3e9e4);--soft:light-dark(#6f5a52,#c9b7ae);--blush:light-dark(#f6e3dc,#2c201d);--card:light-dark(#ffffff,#251c19);--line:light-dark(#ead6cd,#3d2e29);--cu:light-dark(#a8683a,#d9955f);--cuink:light-dark(#ffffff,#1c1513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;line-height:1.08;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
+h2{font-size:clamp(28px,3.6vw,40px);text-wrap:balance}
+h3{font-size:20px;font-weight:500}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.band{padding-block:clamp(36px,5vw,72px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:1.5px solid var(--cu);background:var(--cu);color:var(--cuink);font:700 16px "Nunito Sans",sans-serif;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--cu)}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--cu) 55%,transparent);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:20px;min-height:68px;flex-wrap:wrap}
+.nav img{height:46px;width:auto}
+.nav nav{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;font-weight:600}
+.nav nav a{text-decoration:none;padding:8px 0}
+.nav nav a:hover{color:var(--cu)}
+.carrello{position:relative;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:44px;padding:0 16px;font:700 15px "Nunito Sans";cursor:pointer}
+.carrello b{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:6px;border-radius:99px;background:var(--cu);color:var(--cuink);font-size:13px}
+.hero{background:var(--blush)}
+.hero .wrap{display:grid;gap:22px;padding-block:clamp(28px,4vw,48px) 0}
+.hero .testo{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px 40px;align-items:end}
+.hero .testo p{font-size:17px;color:var(--soft);max-width:52ch}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;grid-column:1/-1}
+.foto{border-radius:22px 22px 0 0;overflow:hidden;background:#e6d9c9}
+.foto img{width:100%;aspect-ratio:3/1;object-fit:cover}
+.punti{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:14px 28px;border-top:1px solid var(--line);padding-top:20px}
+.punti div{display:grid;gap:2px}
+.punti strong{font-family:Fraunces,serif;font-size:19px;font-weight:500}
+.punti span{color:var(--soft);font-size:15px}
+.filtri{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Nunito Sans";cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--cu);background:color-mix(in srgb,var(--cu) 12%,var(--card));color:var(--cu)}
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:22px}
+.card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card);display:grid;grid-template-rows:auto 1fr}
+.card img{aspect-ratio:1;object-fit:cover;background:#eadfd2}
+.card .corpo{padding:16px 18px 18px;display:grid;gap:8px;align-content:start}
+.card .riga{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tag{font-size:13px;font-weight:700;color:var(--soft)}
+.prezzo{font-weight:700;white-space:nowrap}
+.card p{color:var(--soft);font-size:15px}
+.card .btn{margin-top:6px;min-height:44px}
+.vuoto{color:var(--soft);padding:20px 0}
+.conf{background:var(--blush)}
+.conf .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.anteprima{position:sticky;top:90px;background:var(--card);border-radius:22px;border:1px solid var(--line);padding:clamp(14px,3vw,28px);display:grid;gap:12px}
+.anteprima svg{width:100%;height:min(62vh,520px)}
+.anteprima .nota{font-size:13px;color:var(--soft);text-align:center}
+.campi{display:grid;gap:18px}
+.campo{display:grid;gap:6px}
+.campo label,.campo .lab{font-weight:700;font-size:15px}
+.campo small{color:var(--soft);font-size:13px}
+input,select,textarea{font:16px "Nunito Sans",sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;min-height:46px;padding:10px 12px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.modelli{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.modelli button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:6px;cursor:pointer;color:var(--ink);font:600 13px "Nunito Sans";display:grid;gap:4px;justify-items:center}
+.modelli button[aria-pressed=true]{border-color:var(--cu);box-shadow:0 0 0 2px color-mix(in srgb,var(--cu) 35%,transparent)}
+.modelli svg{width:100%;height:54px}
+.colori{display:flex;gap:10px;flex-wrap:wrap}
+.colori button{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--line);cursor:pointer}
+.colori button[aria-pressed=true]{box-shadow:0 0 0 3px var(--cu)}
+.due{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.check{display:flex;gap:10px;align-items:center;font-weight:600}
+.check input{width:22px;height:22px;min-height:0}
+.totale{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:6px}
+.totale .tot{display:flex;justify-content:space-between;align-items:baseline;font-family:Fraunces,serif;font-size:30px}
+.totale .det{display:flex;justify-content:space-between;color:var(--soft);font-size:15px}
+.esempio{font-size:13px;color:var(--soft)}
+.passi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;counter-reset:p}
+.passi li{list-style:none;border-top:2px solid var(--cu);padding-top:14px;display:grid;gap:6px}
+.passi li::before{counter-increment:p;content:counter(p);font:500 34px Fraunces,serif;color:var(--cu)}
+.passi p{color:var(--soft);font-size:15px}
+.info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.info p+p{margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+td.n{text-align:right;white-space:nowrap}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+details p{margin-top:8px;color:var(--soft)}
+.contatti{background:var(--blush)}
+.contatti .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px)}
+.esito{display:none;border:1.5px solid var(--cu);border-radius:14px;padding:14px;background:var(--card);white-space:pre-wrap;font-size:15px}
+footer{border-top:1px solid var(--line);padding-block:28px;font-size:14px;color:var(--soft)}
+footer .wrap{display:flex;gap:18px 40px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer img{height:40px;width:auto}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(420px,100%);background:var(--card);border-left:1px solid var(--line);z-index:40;transform:translateX(105%);transition:transform .25s;display:grid;grid-template-rows:auto 1fr auto;padding:20px}
+.drawer.aperto{transform:none}
+.drawer ul{list-style:none;margin:16px 0;padding:0;overflow:auto;display:grid;gap:12px;align-content:start}
+.drawer li{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px}
+.drawer li img{width:60px;height:60px;border-radius:10px;object-fit:cover}
+.drawer li small{display:block;color:var(--soft)}
+.drawer .x{background:none;border:0;color:var(--soft);font-size:22px;cursor:pointer;min-width:44px;min-height:44px}
+.velo{position:fixed;inset:0;background:rgb(0 0 0/.35);z-index:39;display:none}
+.velo.aperto{display:block}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}html{scroll-behavior:auto}}
+@media(max-width:900px){.conf .wrap,.info,.contatti .wrap{grid-template-columns:minmax(0,1fr)}.anteprima{position:static}.passi{grid-template-columns:repeat(2,minmax(0,1fr))}.anteprima svg{height:min(56vh,420px)}}
+@media(max-width:600px){.hero .testo{grid-template-columns:minmax(0,1fr)}.nav nav{order:3;width:100%;gap:14px;font-size:15px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px}.nav nav a{flex:none}.carrello{margin-left:auto}.foto img{aspect-ratio:2/1}.passi,.due{grid-template-columns:minmax(0,1fr)}.modelli{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a href="#inizio" aria-label="Emozioni in 3D, torna all'inizio"><img src="img/logo.png" alt="Emozioni in 3D"></a>
+  <nav aria-label="Principale"><a href="#catalogo">Bomboniere</a><a href="#personalizza">Personalizza</a><a href="#come">Come funziona</a><a href="#chi">Chi siamo</a><a href="#domande">Domande</a><a href="#contatti">Contatti</a></nav>
+  <button class="carrello" id="apriCarrello" type="button">Carrello<b id="nCarr">0</b></button>
+</div></header>
+
+<main id="inizio">
+<section class="hero">
+  <div class="wrap">
+    <div class="testo">
+      <h1>Bomboniere stampate in 3D, con il suo nome</h1>
+      <p>Prima Comunione e Cresima: sei modelli, religiosi e non, personalizzati con nome, data e colore. Disegnati e stampati da noi, un pezzo alla volta.</p>
+      <div class="cta"><a class="btn" href="#personalizza">Personalizza la tua</a><a class="btn ghost" href="#catalogo">Guarda il catalogo</a></div>
+    </div>
+    <div class="foto"><img src="img/gruppo.jpg" alt="Le sei bomboniere in fila: colomba, calice, cuore, albero della vita, croce e fiore, bianche con nome e data in oro" width="1600" height="533"></div>
+  </div>
+</section>
+<div class="wrap" style="padding-top:22px"><div class="punti">
+  <div><strong>Personalizzate</strong><span>nome, data, evento e colore del rilievo</span></div>
+  <div><strong>Anteprima subito</strong><span>vedi la bomboniera mentre scrivi</span></div>
+  <div><strong>Bozza da approvare</strong><span>stampiamo solo dopo il tuo sì</span></div>
+  <div><strong>Da 10 pezzi</strong><span>con sacchetto e confetti, se vuoi</span></div>
+</div></div>
+
+<section class="band" id="catalogo"><div class="wrap">
+  <h2>Le bomboniere</h2>
+  <div class="filtri" role="group" aria-label="Filtra per evento">
+    <button class="chip" data-ev="tutte" aria-pressed="true">Tutte</button>
+    <button class="chip" data-ev="comunione" aria-pressed="false">Prima Comunione</button>
+    <button class="chip" data-ev="cresima" aria-pressed="false">Cresima</button>
+    <button class="chip" data-tipo="religioso" aria-pressed="false">Religiose</button>
+    <button class="chip" data-tipo="neutro" aria-pressed="false">Non religiose</button>
+  </div>
+  <div class="griglia" id="griglia"></div>
+  <p class="esempio" style="margin-top:14px">Immagini: rendering dei modelli reali. Prezzi di esempio, da definire.</p>
+</div></section>
+
+<section class="band conf" id="personalizza"><div class="wrap">
+  <div class="anteprima">
+    <svg id="prev" role="img" aria-label="Anteprima della bomboniera personalizzata"></svg>
+    <p class="nota" id="misure"></p>
+  </div>
+  <form class="campi" id="formConf" autocomplete="off">
+    <h2>Personalizza</h2>
+    <div class="campo"><span class="lab">Modello</span><div class="modelli" id="modelli"></div></div>
+    <div class="due">
+      <div class="campo"><label for="evento">Evento</label>
+        <select id="evento"><option>Prima Comunione</option><option>Cresima</option><option>Comunione</option><option value="">Nessuna scritta</option></select></div>
+      <div class="campo"><label for="data">Data</label><input id="data" type="date" value="2027-05-16"></div>
+    </div>
+    <div class="campo"><label for="nome">Nome</label><input id="nome" maxlength="16" value="Aurora"><small>Fino a 16 caratteri: i nomi lunghi si rimpiccioliscono per stare nella targa.</small></div>
+    <div class="campo"><span class="lab">Colore del rilievo</span><div class="colori" id="colori"></div></div>
+    <div class="due">
+      <div class="campo"><label for="qta">Quantità</label><input id="qta" type="number" min="10" step="1" value="30" inputmode="numeric"><small>Minimo 10 pezzi</small></div>
+      <div class="campo"><span class="lab">Confezione</span><label class="check"><input type="checkbox" id="sacchetto" checked> Sacchetto in organza e 5 confetti</label></div>
+    </div>
+    <div class="totale">
+      <div class="det"><span id="detPezzo"></span><span id="detConf"></span></div>
+      <div class="tot"><span>Totale</span><span id="tot"></span></div>
+      <p class="esempio">Prezzi di esempio. Spedizione calcolata al pagamento su Shopify.</p>
+    </div>
+    <button class="btn" type="submit">Aggiungi al carrello</button>
+  </form>
+</div></section>
+
+<section class="band" id="come"><div class="wrap">
+  <h2 style="margin-bottom:26px">Come funziona</h2>
+  <ol class="passi" style="padding:0;margin:0">
+    <li><h3>Scegli e personalizza</h3><p>Modello, nome, data, evento e colore. L'anteprima è quella che verrà stampata.</p></li>
+    <li><h3>Ricevi la bozza</h3><p>Entro 48 ore ti mandiamo la foto della bozza. Correzioni gratuite finché non sei soddisfatto.</p></li>
+    <li><h3>Stampiamo</h3><p>In PLA bianco con il rilievo nel colore scelto, rifiniti e controllati uno a uno.</p></li>
+    <li><h3>Confezioniamo e spediamo</h3><p>Ordina almeno 3–4 settimane prima dell'evento: per 30 pezzi servono circa 5–7 giorni di lavoro.</p></li>
+  </ol>
+</div></section>
+
+<section class="band" style="background:var(--blush)" id="chi"><div class="wrap info">
+  <div>
+    <h2 style="margin-bottom:16px">Chi siamo</h2>
+    <p>Emozioni in 3D nasce da una passione: trasformare un giorno importante in un piccolo oggetto da conservare. Ogni bomboniera è disegnata da noi e stampata in 3D nel nostro laboratorio, su ordinazione.</p>
+    <p>Lavoriamo per battesimi, comunioni, cresime, matrimoni e lauree, anche su progetto tuo: se hai un'idea, la disegniamo insieme.</p>
+  </div>
+  <div>
+    <h3 style="margin-bottom:10px">Scheda tecnica</h3>
+    <div class="scroll"><table>
+      <tr><th>Materiale</th><td>PLA, bioplastica di origine vegetale</td></tr>
+      <tr><th>Misure</th><td>da 54 a 90 mm di altezza, spessore 4,4 mm</td></tr>
+      <tr><th>Colori del rilievo</th><td>oro, argento, rosa, azzurro, lilla</td></tr>
+      <tr><th>Foro per nastrino</th><td>Ø 3,6 mm</td></tr>
+      <tr><th>Peso</th><td class="n">8–12 g</td></tr>
+    </table></div>
+  </div>
+</div></section>
+
+<section class="band" id="domande"><div class="wrap" style="max-width:860px">
+  <h2 style="margin-bottom:12px">Domande frequenti</h2>
+  <details open><summary>Con quanto anticipo devo ordinare?</summary><p>Almeno 3–4 settimane prima dell'evento. Per quantità sopra i 100 pezzi, contattaci prima.</p></details>
+  <details><summary>Posso vedere la bomboniera prima della stampa?</summary><p>Sì: dopo l'ordine ricevi la bozza e stampiamo solo dopo la tua approvazione.</p></details>
+  <details><summary>Ci sono modelli non religiosi?</summary><p>Sì: albero della vita, cuore e fiore vanno bene per comunioni e cresime senza simboli religiosi, e anche per altre feste.</p></details>
+  <details><summary>Posso restituire le bomboniere?</summary><p>Essendo prodotti personalizzati, il diritto di recesso non si applica. Se arrivano danneggiate le rifacciamo a nostre spese.</p></details>
+  <details><summary>Fate anche altri eventi o modelli su misura?</summary><p>Sì: battesimo, matrimonio e laurea sono in preparazione, e realizziamo progetti su richiesta.</p></details>
+</div></section>
+
+<section class="band contatti" id="contatti"><div class="wrap">
+  <div><h2 style="margin-bottom:14px">Chiedi un preventivo</h2><p style="color:var(--soft)">Per quantità grandi, modelli su misura o domande. Rispondiamo entro un giorno lavorativo.</p><p style="margin-top:14px">info@emozioniin3d.it<br><span class="esempio">Indirizzo email di esempio.</span></p></div>
+  <form class="campi" id="formPrev">
+    <div class="due"><div class="campo"><label for="pNome">Nome e cognome</label><input id="pNome" required></div><div class="campo"><label for="pMail">Email</label><input id="pMail" type="email" required></div></div>
+    <div class="due"><div class="campo"><label for="pEv">Evento</label><select id="pEv"><option>Prima Comunione</option><option>Cresima</option><option>Battesimo</option><option>Matrimonio</option><option>Laurea</option><option>Altro</option></select></div><div class="campo"><label for="pQ">Quantità indicativa</label><input id="pQ" type="number" min="1" value="50"></div></div>
+    <div class="campo"><label for="pMsg">Messaggio</label><textarea id="pMsg">Vorrei 50 bomboniere per la comunione di mia figlia, con il cuore in rosa.</textarea></div>
+    <button class="btn" type="submit">Prepara la richiesta</button>
+    <div class="esito" id="esito" aria-live="polite"></div>
+  </form>
+</div></section>
+</main>
+
+<footer><div class="wrap"><img src="img/logo.png" alt="Emozioni in 3D"><span>Bomboniere e oggetti stampati in 3D, su ordinazione.</span><span>Prototipo del sito: il negozio vero sarà su Shopify.</span></div></footer>
+
+<div class="velo" id="velo"></div>
+<aside class="drawer" id="drawer" aria-label="Carrello">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h3>Il tuo carrello</h3><button class="x" id="chiudi" aria-label="Chiudi carrello">×</button></div>
+  <ul id="righe"></ul>
+  <div class="totale"><div class="tot"><span>Totale</span><span id="totCarr">0,00 €</span></div><button class="btn" id="checkout" type="button">Vai al pagamento</button><p class="esempio" id="msgCheckout">Nel prototipo il pagamento non è attivo: su Shopify qui si apre il checkout.</p></div>
+</aside>
+
+<script>
+{
+const COLORI=[["oro","#C9A24A"],["argento","#AEB2B9"],["rosa","#E39AAE"],["azzurro","#7FAFDE"],["lilla","#AD95D6"]];
+const FASCE=[[10,3.90],[30,3.50],[60,3.20],[100,2.90]];
+const CONF=0.90;
+const st={mod:"cuore",col:"oro",carr:[]};
+let M={};
+const $=s=>document.querySelector(s);
+const eur=n=>n.toLocaleString("it-IT",{style:"currency",currency:"EUR"});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const prezzoPz=q=>{let p=FASCE[0][1];for(const [m,v] of FASCE)if(q>=m)p=v;return p};
+const dataIt=v=>{if(!v)return"";const [y,m,d]=v.split("-");return `${d}.${m}.${y}`};
+try{st.carr=JSON.parse(localStorage.getItem("e3d-carrello")||"[]")}catch(e){st.carr=[]}
+
+function svgModello(k,col,testi){
+  const m=M[k];const vb=m.viewBox.join(" ");
+  let t="";
+  if(testi){for(const r of m.riquadri){const s=testi[r.tipo]||"";if(!s)continue;
+    const fam=r.tipo==="nome"?"Tinos, 'Times New Roman', serif":"Arimo, Arial, sans-serif";const sty=r.tipo==="nome"?"italic":"normal";
+    t+=`<text data-w="${r.w}" data-h="${r.h}" data-x="${r.x}" data-y="${r.y}" x="${r.x}" y="${r.y}" text-anchor="middle" font-family="${fam}" font-style="${sty}" font-weight="700" font-size="${r.h*1.3}" fill="${col}">${esc(s)}</text>`}}
+  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg"><defs><filter id="om${k}" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0.6" dy="1.2" stdDeviation="1.1" flood-color="#5a3b2b" flood-opacity=".28"/></filter></defs><path d="${m.base}" fill="#fbfaf7" stroke="#d9cdc3" stroke-width=".25" fill-rule="evenodd" filter="url(#om${k})"/><path d="${m.decor}" fill="${col}" fill-rule="evenodd"/>${t}</svg>`;
+}
+function adatta(svg){
+  for(const el of svg.querySelectorAll("text")){
+    const w=+el.dataset.w,h=+el.dataset.h,x=+el.dataset.x,y=+el.dataset.y;
+    let b=el.getBBox();if(!b.width)continue;
+    const s=Math.min(w/b.width,h/b.height);el.setAttribute("font-size",(+el.getAttribute("font-size"))*s);
+    b=el.getBBox();el.setAttribute("y",y+(y-(b.y+b.height/2)));el.setAttribute("x",x);
+  }
+}
+function card(k){const m=M[k];const ev=m.eventi.map(e=>e==="comunione"?"Prima Comunione":"Cresima").join(" · ");
+  return `<article class="card"><img src="img/${k}.jpg" alt="${esc(m.nome)}, bomboniera bianca con rilievo oro" loading="lazy" width="640" height="640"><div class="corpo"><div class="riga"><h3>${esc(m.nome)}</h3><span class="prezzo">da ${eur(FASCE[FASCE.length-1][1])}</span></div><span class="tag">${m.tipo==="religioso"?"Religiosa":"Non religiosa"} · ${ev}</span><p>${esc(m.desc)}</p><button class="btn ghost" type="button" data-pers="${k}">Personalizza</button></div></article>`}
+
+const filtro={ev:"tutte",tipo:null};
+function griglia(){
+  const ks=Object.keys(M).filter(k=>(filtro.ev==="tutte"||M[k].eventi.includes(filtro.ev))&&(!filtro.tipo||M[k].tipo===filtro.tipo));
+  $("#griglia").innerHTML=ks.length?ks.map(card).join(""):`<p class="vuoto">Nessun modello con questi filtri.</p>`;
+}
+function anteprima(){
+  const col=COLORI.find(c=>c[0]===st.col)[1];
+  const testi={nome:$("#nome").value.trim()||"Nome",data:dataIt($("#data").value),evento:$("#evento").value};
+  const holder=$("#prev");holder.outerHTML=svgModello(st.mod,col,testi).replace("<svg ",'<svg id="prev" role="img" aria-label="Anteprima della bomboniera personalizzata" ');
+  const s=$("#prev");adatta(s);
+  $("#misure").textContent=`${M[st.mod].nome} · ${M[st.mod].misure} · rilievo ${st.col}`;
+  const q=Math.max(10,parseInt($("#qta").value)||10),pz=prezzoPz(q),conf=$("#sacchetto").checked?CONF:0;
+  $("#detPezzo").textContent=`${q} pezzi × ${eur(pz)}`;$("#detConf").textContent=conf?`confezione + ${eur(conf*q)}`:"senza confezione";
+  $("#tot").textContent=eur((pz+conf)*q);
+}
+function modelliPicker(){
+  $("#modelli").innerHTML=Object.keys(M).map(k=>`<button type="button" data-mod="${k}" aria-pressed="${k===st.mod}">${svgModello(k,"#C9A24A",null)}<span>${esc(M[k].nome.split(" ")[0])}</span></button>`).join("");
+  $("#colori").innerHTML=COLORI.map(([n,h])=>`<button type="button" data-col="${n}" aria-pressed="${n===st.col}" style="background:${h}" aria-label="${n}" title="${n}"></button>`).join("");
+}
+function salva(){try{localStorage.setItem("e3d-carrello",JSON.stringify(st.carr))}catch(e){}}
+function carrello(){
+  $("#nCarr").textContent=st.carr.reduce((a,r)=>a+1,0);
+  $("#righe").innerHTML=st.carr.length?st.carr.map((r,i)=>`<li><img src="img/${r.mod}.jpg" alt=""><div><strong>${esc(M[r.mod]?.nome||r.mod)} · ${esc(r.nome)}</strong><small>${esc(r.evento||"senza scritta")} · ${esc(r.data)} · ${esc(r.col)}</small><small>${r.q} pezzi${r.conf?" con confezione":""}</small></div><div style="text-align:right"><strong class="prezzo">${eur(r.tot)}</strong><br><button class="x" data-del="${i}" aria-label="Rimuovi">×</button></div></li>`).join(""):`<li style="display:block;border:0;color:var(--soft)">Il carrello è vuoto.</li>`;
+  $("#totCarr").textContent=eur(st.carr.reduce((a,r)=>a+r.tot,0));
+}
+function apri(v){$("#drawer").classList.toggle("aperto",v);$("#velo").classList.toggle("aperto",v)}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.ev){filtro.ev=b.dataset.ev;document.querySelectorAll("[data-ev]").forEach(x=>x.setAttribute("aria-pressed",x===b));griglia()}
+  else if(b.dataset.tipo){filtro.tipo=filtro.tipo===b.dataset.tipo?null:b.dataset.tipo;document.querySelectorAll("[data-tipo]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tipo===filtro.tipo));griglia()}
+  else if(b.dataset.pers){st.mod=b.dataset.pers;modelliPicker();anteprima();$("#personalizza").scrollIntoView()}
+  else if(b.dataset.mod){st.mod=b.dataset.mod;document.querySelectorAll("[data-mod]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    if(!M[st.mod].eventi.includes("cresima")&&$("#evento").value==="Cresima")$("#evento").value="Prima Comunione";anteprima()}
+  else if(b.dataset.col){st.col=b.dataset.col;document.querySelectorAll("[data-col]").forEach(x=>x.setAttribute("aria-pressed",x===b));anteprima()}
+  else if(b.dataset.del){st.carr.splice(+b.dataset.del,1);salva();carrello()}
+});
+["#nome","#data","#evento","#qta","#sacchetto"].forEach(id=>$(id).addEventListener("input",anteprima));
+$("#formConf").addEventListener("submit",e=>{e.preventDefault();
+  const q=Math.max(10,parseInt($("#qta").value)||10),conf=$("#sacchetto").checked;
+  st.carr.push({mod:st.mod,nome:$("#nome").value.trim()||"Nome",data:dataIt($("#data").value),evento:$("#evento").value,col:st.col,q,conf,tot:(prezzoPz(q)+(conf?CONF:0))*q});
+  salva();carrello();apri(true)});
+$("#apriCarrello").addEventListener("click",()=>apri(true));$("#chiudi").addEventListener("click",()=>apri(false));$("#velo").addEventListener("click",()=>apri(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")apri(false)});
+$("#checkout").addEventListener("click",()=>{$("#msgCheckout").textContent=st.carr.length?"Prototipo: qui si aprirà il checkout di Shopify con questi articoli.":"Aggiungi almeno una bomboniera."});
+$("#formPrev").addEventListener("submit",e=>{e.preventDefault();const o=$("#esito");o.style.display="block";
+  o.textContent=`Richiesta pronta (nel prototipo non viene inviata):\n${$("#pNome").value} · ${$("#pMail").value}\n${$("#pEv").value}, circa ${$("#pQ").value} pezzi\n${$("#pMsg").value}`});
+
+fetch("modelli.json").then(r=>r.json()).then(d=>{M=d;griglia();modelliPicker();carrello();
+  (document.fonts?document.fonts.ready:Promise.resolve()).then(anteprima)}).catch(()=>{$("#griglia").innerHTML='<p class="vuoto">Non riesco a caricare i modelli.</p>'});
+}
+</script>
+</body>
+</html>
