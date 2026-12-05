@@ -479,8 +479,26 @@ function v3dColora(){const mv=$("#v3d"),m=mv.model;if(!m)return;
 function v3dAggiorna(){
   $("#vprev").hidden=vista3d;$("#v3dBox").hidden=!vista3d;$("#v3dNota").hidden=!(vista3d&&OGG[vs.ogg].nome);
   $("#bFoto").setAttribute("aria-pressed",!vista3d);$("#b3d").setAttribute("aria-pressed",vista3d);
-  if(!vista3d)return;const mv=$("#v3d"),src=`3d/${vs.ogg}_${vs.stile}.glb`;
-  if(mv.getAttribute("src")!==src)mv.setAttribute("src",src);else v3dColora();
+  if(!vista3d)return;const mv=$("#v3d"),chiave=`${vs.ogg}_${vs.stile}`;
+  if(mv.dataset.modello===chiave){v3dColora();return}
+  mv.dataset.modello=chiave;
+  glbDa(chiave).then(u=>{if(mv.dataset.modello===chiave)mv.setAttribute("src",u)}).catch(()=>{});
+}
+/* i modelli sono glTF in .json con il buffer in base64: qui si ricompone il .glb in memoria (blob:) */
+const GLB={};
+function glbDa(chiave){
+  return GLB[chiave]??=fetch(`3d/${chiave}.json`).then(r=>r.json()).then(j=>{
+    const s=atob(j.buffers[0].uri.split(",")[1]),bin=new Uint8Array((s.length+3)&~3);
+    for(let i=0;i<s.length;i++)bin[i]=s.charCodeAt(i);
+    j.buffers[0]={byteLength:s.length};
+    let t=new TextEncoder().encode(JSON.stringify(j));const pad=(4-t.length%4)%4;
+    const js=new Uint8Array(t.length+pad).fill(32);js.set(t);
+    const tot=12+8+js.length+8+bin.length,b=new ArrayBuffer(tot),dv=new DataView(b),u8=new Uint8Array(b);
+    dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,tot,true);
+    dv.setUint32(12,js.length,true);dv.setUint32(16,0x4E4F534A,true);u8.set(js,20);
+    const o=20+js.length;dv.setUint32(o,bin.length,true);dv.setUint32(o+4,0x004E4942,true);u8.set(bin,o+8);
+    return URL.createObjectURL(new Blob([b],{type:"model/gltf-binary"}));
+  });
 }
 $("#v3d").addEventListener("load",v3dColora);
 $("#bFoto").addEventListener("click",()=>{vista3d=false;v3dAggiorna()});

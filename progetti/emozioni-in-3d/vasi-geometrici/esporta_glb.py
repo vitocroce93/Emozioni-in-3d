@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Modelli 3D leggeri (.glb) per la vista che si gira col dito sul sito.
+"""Modelli 3D leggeri (glTF salvato come .json) per la vista che si gira col dito sul sito.
 Vaso alleggerito (facce piatte mantenute), materiale "pla" colorabile dalla pagina, e per i coprivasi
 anche piantina e terriccio. Uso: python3 esporta_glb.py <cartella di uscita>"""
-import os, sys
+import os, sys, json, struct, base64
 import numpy as np, trimesh
 from trimesh.visual.material import PBRMaterial
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -32,8 +32,17 @@ def esporta(nome_file, stl, tipo_pianta=None):
         t = trimesh.load(os.path.join(QUI, "parti", f"terra_{tipo_pianta}.stl"))
         sc.add_geometry(pezzo(p, "pianta", [0.17, 0.32, 0.22, 1.0], 0.6, 5000, piatto=False), geom_name="pianta")
         sc.add_geometry(pezzo(t, "terra", [0.24, 0.18, 0.13, 1.0], 0.95, 200), geom_name="terra")
-    sc.export(os.path.join(OUT, nome_file + ".glb"))
-    return os.path.getsize(os.path.join(OUT, nome_file + ".glb"))
+    dest = os.path.join(OUT, nome_file + ".json")
+    salva_json(sc.export(file_type="glb"), dest)
+    return os.path.getsize(dest)
+
+def salva_json(glb, dest):
+    """Il sito non puo' servire .glb: si salva come glTF in .json col buffer in base64.
+    La pagina lo ricompone in un .glb in memoria (blob:) prima di darlo al visualizzatore."""
+    n = struct.unpack("<I", glb[12:16])[0]; j = json.loads(glb[20:20 + n])
+    o = 20 + n; bn = struct.unpack("<I", glb[o:o + 4])[0]
+    j["buffers"][0]["uri"] = "data:application/octet-stream;base64," + base64.b64encode(glb[o + 8:o + 8 + bn]).decode()
+    with open(dest, "w") as f: json.dump(j, f, separators=(",", ":"))
 
 if __name__ == "__main__":
     tot = 0

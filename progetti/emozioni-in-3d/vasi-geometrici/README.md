@@ -61,7 +61,7 @@ Il nome si adatta da solo al pannello: con nomi lunghi diventa più piccolo. Per
 ## Sito: anteprime e 3D
 
 - `render_sito.py`: anteprime bianche su sfondo trasparente, che la pagina colora. Per le fioriere fa due livelli separati, vaso e piantina.
-- `esporta_glb.py <cartella>`: modelli 3D leggeri (.glb, al massimo 0,7 MB) per la vista che si gira col dito. Il materiale `pla` lo colora la pagina, e piantina e terriccio si possono nascondere.
+- `esporta_glb.py <cartella>`: modelli 3D leggeri (glTF salvato in .json, perché il sito non serve i .glb) per la vista che si gira col dito. Il materiale `pla` lo colora la pagina, e piantina e terriccio si possono nascondere.
 
 ## Rigenerare e inventare nuove forme
 
