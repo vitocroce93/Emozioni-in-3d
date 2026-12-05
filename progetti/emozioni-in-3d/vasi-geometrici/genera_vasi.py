@@ -223,7 +223,7 @@ def pannello_nome(est, cav, H, parete, nome, data):
         t = est ^ Manifold.cube([0.2, 400, 400]).translate([xp - 0.1, -200, -200])
         return t.translate([-xp, 0, -ZC]).rotate([0, 0, -90]).rotate([-90, 0, 0]).project()
     X = x_max - 1.0
-    while (testo.offset(1.2, R_) - faccia(X)).area() > 0.3 and x_max - X < 7:
+    while (testo.offset(1.2, R_) - faccia(X)).area() > 0.3 and x_max - X < 11:
         X -= 0.4
     prisma = Manifold.batch_hull([Manifold.extrude(rombo, 0.01), Manifold.extrude(rombo.offset(12, JoinType.Miter), 0.01).translate([0, 0, 12])])
     est = est - prisma.rotate([90, 0, 90]).translate([X, 0, ZC])
