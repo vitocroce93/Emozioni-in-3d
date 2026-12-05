@@ -164,7 +164,7 @@ def testo_2d(stringa, font, larg, alt):
     return cs.translate([-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2]).scale([sc, sc])
 
 # ------------------------------------------------------------------ oggetto finito
-def costruisci(stile, oggetto, nome="", data=""):
+def costruisci(stile, oggetto, nome="", data="", vuoto=False):
     H, R, parete, fondo, prof_ogg = OGGETTI[oggetto]
     funz, M, N0, prof_stile, _ = STILI[stile]
     if funz is None:
@@ -182,6 +182,8 @@ def costruisci(stile, oggetto, nome="", data=""):
 
     if oggetto == "mini" and (nome or data):
         est, cav, inc_testo = pannello_nome(est, cav, H, parete, nome, data)
+        if vuoto:   # solo il pannello, senza scritta (per le anteprime del sito)
+            inc_testo = Manifold()
     else:
         inc_testo = Manifold()
 
@@ -247,10 +249,11 @@ if __name__ == "__main__":
     ap.add_argument("--oggetti", default=",".join(OGGETTI))
     ap.add_argument("--nome", default="Giulia")
     ap.add_argument("--data", default="12 · 05 · 2027")
+    ap.add_argument("--vuoto", action="store_true", help="pannello dei mini senza scritta, salvato come mini_vuoto_<stile> (anteprime sito)")
     a = ap.parse_args()
     for ogg in a.oggetti.split(","):
         for st in a.stili.split(","):
-            v = costruisci(st, ogg, a.nome, a.data)
-            nf = f"{ogg}_{st}"
+            v = costruisci(st, ogg, a.nome, a.data, a.vuoto)
+            nf = f"{ogg}_vuoto_{st}" if a.vuoto else f"{ogg}_{st}"
             ok = salva(nf, v); bb = v.bounding_box()
             print(f"{nf:26s} {bb[3]-bb[0]:.0f} x {bb[4]-bb[1]:.0f} x {bb[5]-bb[2]:.0f} mm | {v.volume()*1.24/1000:.0f} g PLA | chiuso {ok}", flush=True)

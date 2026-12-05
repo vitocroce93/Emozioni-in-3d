@@ -114,6 +114,31 @@ footer img{height:40px;width:auto}
 .drawer .x{background:none;border:0;color:var(--soft);font-size:22px;cursor:pointer;min-width:44px;min-height:44px}
 .velo{position:fixed;inset:0;background:rgb(0 0 0/.35);z-index:39;display:none}
 .velo.aperto{display:block}
+/* vasi geometrici: anteprima bianca colorata dalla pagina (moltiplica il colore sull'oggetto) */
+.vasi-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px 40px;align-items:end;margin-bottom:22px}
+.vasi-intro p{color:var(--soft);font-size:17px;max-width:56ch}
+.striscia{border-radius:22px;overflow:hidden;background:#e6d9c9;margin-bottom:28px}
+.striscia img{width:100%;height:auto;aspect-ratio:21/4;object-fit:cover}
+#grigliaVasi .card img{height:auto}
+.mini-foto img{height:auto}
+.card .riga small{color:var(--soft);font-size:13px}
+.vconf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start;margin-top:clamp(32px,5vw,64px)}
+.vbox{position:sticky;top:90px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(10px,2vw,20px);display:grid;gap:10px}
+.vprev{position:relative;aspect-ratio:1;isolation:isolate;border-radius:16px;background:radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--blush) 70%,#c9b9a8) 0,var(--blush) 55%)}
+.vprev img,.vprev .tinta,.vprev svg{position:absolute;inset:0;width:100%;height:100%}
+.vprev img{filter:drop-shadow(0 14px 14px rgb(60 40 30/.22))}
+.vprev .tinta{background:var(--c);mix-blend-mode:multiply;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.vprev svg{pointer-events:none}
+.scelte{display:flex;flex-wrap:wrap;gap:8px}
+.scelte .chip{min-height:42px;padding:0 14px;font-size:14px}
+.scelte .chip:disabled{opacity:.4;cursor:not-allowed}
+.colori.nomi button{position:relative}
+.colnome{font-size:14px;color:var(--soft)}
+.solomini[hidden]{display:none}
+.mini-foto{border-radius:18px;overflow:hidden;margin-top:28px;background:#e6d9c9}
+.mini-foto img{width:100%;aspect-ratio:1400/543;object-fit:cover}
+@media(max-width:900px){.vconf,.vasi-intro{grid-template-columns:minmax(0,1fr)}.vbox{position:static}}
+@media(max-width:600px){.striscia img{aspect-ratio:3/1}}
 @media (prefers-reduced-motion:reduce){.drawer{transition:none}html{scroll-behavior:auto}}
 @media(max-width:900px){.conf .wrap,.info,.contatti .wrap{grid-template-columns:minmax(0,1fr)}.anteprima{position:static}.passi{grid-template-columns:repeat(2,minmax(0,1fr))}.anteprima svg{height:min(56vh,420px)}}
 @media(max-width:600px){.hero .testo{grid-template-columns:minmax(0,1fr)}.nav nav{order:3;width:100%;gap:14px;font-size:15px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px}.nav nav a{flex:none}.carrello{margin-left:auto}.foto img{aspect-ratio:2/1}.passi,.due{grid-template-columns:minmax(0,1fr)}.modelli{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -122,7 +147,7 @@ footer img{height:40px;width:auto}
 <body>
 <header><div class="wrap nav">
   <a href="#inizio" aria-label="Emozioni in 3D, torna all'inizio"><img src="img/logo.png" alt="Emozioni in 3D"></a>
-  <nav aria-label="Principale"><a href="#catalogo">Bomboniere</a><a href="#personalizza">Personalizza</a><a href="#come">Come funziona</a><a href="#chi">Chi siamo</a><a href="#domande">Domande</a><a href="#contatti">Contatti</a></nav>
+  <nav aria-label="Principale"><a href="#catalogo">Bomboniere</a><a href="#personalizza">Personalizza</a><a href="#vasi">Vasi geometrici</a><a href="#come">Come funziona</a><a href="#chi">Chi siamo</a><a href="#domande">Domande</a><a href="#contatti">Contatti</a></nav>
   <button class="carrello" id="apriCarrello" type="button">Carrello<b id="nCarr">0</b></button>
 </div></header>
 
@@ -185,6 +210,48 @@ footer img{height:40px;width:auto}
   </form>
 </div></section>
 
+<section class="band" id="vasi"><div class="wrap">
+  <div class="vasi-intro">
+    <h2>Vasi geometrici</h2>
+    <p>Facce piatte che giocano con la luce: otto stili disegnati da noi, in vaso, portapenne, portacandela e mini bomboniera con il nome. Scegli lo stile, l'oggetto e il colore.</p>
+  </div>
+  <div class="striscia"><img src="img/vasi/collezione.jpg" alt="I sette vasi geometrici in fila: origami bianco, spirale salvia, stella rosa, cristallo azzurro, origami a spirale vaniglia, onda lilla e nido d'ape albicocca" width="2100" height="400"></div>
+  <div class="griglia" id="grigliaVasi"></div>
+
+  <div class="vconf" id="vasoConf">
+    <div class="vbox">
+      <div class="vprev" id="vprev" style="--c:#F1EEE8">
+        <img id="vimg" alt="" width="800" height="800">
+        <div class="tinta" id="vtinta"></div>
+        <svg id="vnome" viewBox="0 0 800 800" aria-hidden="true"></svg>
+      </div>
+      <p class="nota" id="vmisure" style="font-size:13px;color:var(--soft);text-align:center"></p>
+    </div>
+    <form class="campi" id="formVaso" autocomplete="off">
+      <h2>Componi il tuo</h2>
+      <div class="campo"><span class="lab">Stile</span><div class="scelte" id="vStili" role="group" aria-label="Stile"></div></div>
+      <div class="campo"><span class="lab">Oggetto</span><div class="scelte" id="vOgg" role="group" aria-label="Oggetto"></div></div>
+      <div class="campo"><span class="lab">Colore <span class="colnome" id="vColNome"></span></span><div class="colori nomi" id="vColori"></div><small>Il colore è quello del filamento: l'immagine è un'anteprima.</small></div>
+      <div class="due solomini" id="vMiniCampi">
+        <div class="campo"><label for="vNome">Nome</label><input id="vNome" maxlength="18" value="Giulia"></div>
+        <div class="campo"><label for="vData">Data</label><input id="vData" type="date" value="2027-05-12"></div>
+      </div>
+      <div class="due">
+        <div class="campo"><label for="vQta">Quantità</label><input id="vQta" type="number" min="1" step="1" value="1" inputmode="numeric"><small id="vQtaNota"></small></div>
+        <div class="campo"><span class="lab">Logo</span><small style="font-size:15px">Emozioni in 3D inciso sotto il fondo di ogni pezzo.</small></div>
+      </div>
+      <div class="totale">
+        <div class="det"><span id="vDet"></span><span></span></div>
+        <div class="tot"><span>Totale</span><span id="vTot"></span></div>
+        <p class="esempio">Prezzi di esempio, da definire.</p>
+      </div>
+      <button class="btn" type="submit">Aggiungi al carrello</button>
+    </form>
+  </div>
+  <div class="mini-foto"><img src="img/vasi/mini_tutti.jpg" alt="Sette mini vasi bomboniera, uno per stile e colore, ognuno con il nome Giulia e la data incisi su un pannello" width="1400" height="543" loading="lazy"></div>
+  <p class="esempio" style="margin-top:10px">Immagini: rendering dei modelli reali. Nei mini il nome è un esempio.</p>
+</div></section>
+
 <section class="band" id="come"><div class="wrap">
   <h2 style="margin-bottom:26px">Come funziona</h2>
   <ol class="passi" style="padding:0;margin:0">
@@ -219,6 +286,8 @@ footer img{height:40px;width:auto}
   <details><summary>Posso vedere la bomboniera prima della stampa?</summary><p>Sì: dopo l'ordine ricevi la bozza e stampiamo solo dopo la tua approvazione.</p></details>
   <details><summary>Ci sono modelli non religiosi?</summary><p>Sì: albero della vita, cuore e fiore vanno bene per comunioni e cresime senza simboli religiosi, e anche per altre feste.</p></details>
   <details><summary>Posso restituire le bomboniere?</summary><p>Essendo prodotti personalizzati, il diritto di recesso non si applica. Se arrivano danneggiate le rifacciamo a nostre spese.</p></details>
+  <details><summary>I vasi geometrici tengono l'acqua?</summary><p>Sono in PLA e non garantiamo che siano stagni: per i fiori freschi metti dentro una provetta o un bicchiere. Con fiori secchi o finti vanno benissimo così.</p></details>
+  <details><summary>Posso usare il portacandela con una candela vera?</summary><p>No: il PLA si deforma con il calore. Ci sta un lumino da 39 mm, ma va usato un lumino LED.</p></details>
   <details><summary>Fate anche altri eventi o modelli su misura?</summary><p>Sì: battesimo, matrimonio e laurea sono in preparazione, e realizziamo progetti su richiesta.</p></details>
 </div></section>
 
@@ -298,7 +367,7 @@ function modelliPicker(){
 function salva(){try{localStorage.setItem("e3d-carrello",JSON.stringify(st.carr))}catch(e){}}
 function carrello(){
   $("#nCarr").textContent=st.carr.reduce((a,r)=>a+1,0);
-  $("#righe").innerHTML=st.carr.length?st.carr.map((r,i)=>`<li><img src="img/${r.mod}.jpg" alt=""><div><strong>${esc(M[r.mod]?.nome||r.mod)} · ${esc(r.nome)}</strong><small>${esc(r.evento||"senza scritta")} · ${esc(r.data)} · ${esc(r.col)}</small><small>${r.q} pezzi${r.conf?" con confezione":""}</small></div><div style="text-align:right"><strong class="prezzo">${eur(r.tot)}</strong><br><button class="x" data-del="${i}" aria-label="Rimuovi">×</button></div></li>`).join(""):`<li style="display:block;border:0;color:var(--soft)">Il carrello è vuoto.</li>`;
+  $("#righe").innerHTML=st.carr.length?st.carr.map((r,i)=>r.tipo==="vaso"?`<li><img src="img/vasi/set_${esc(r.stile)}.jpg" alt=""><div><strong>${esc(OGG[r.ogg]?.n||r.ogg)} ${esc(STV.find(x=>x.k===r.stile)?.n||r.stile)}</strong><small>${esc(r.col)}${r.nome?` · ${esc(r.nome)} · ${esc(r.data)}`:""}</small><small>${r.q} ${r.q===1?"pezzo":"pezzi"}</small></div><div style="text-align:right"><strong class="prezzo">${eur(r.tot)}</strong><br><button class="x" data-del="${i}" aria-label="Rimuovi">×</button></div></li>`:`<li><img src="img/${r.mod}.jpg" alt=""><div><strong>${esc(M[r.mod]?.nome||r.mod)} · ${esc(r.nome)}</strong><small>${esc(r.evento||"senza scritta")} · ${esc(r.data)} · ${esc(r.col)}</small><small>${r.q} pezzi${r.conf?" con confezione":""}</small></div><div style="text-align:right"><strong class="prezzo">${eur(r.tot)}</strong><br><button class="x" data-del="${i}" aria-label="Rimuovi">×</button></div></li>`).join(""):`<li style="display:block;border:0;color:var(--soft)">Il carrello è vuoto.</li>`;
   $("#totCarr").textContent=eur(st.carr.reduce((a,r)=>a+r.tot,0));
 }
 function apri(v){$("#drawer").classList.toggle("aperto",v);$("#velo").classList.toggle("aperto",v)}
@@ -323,6 +392,62 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")apri(false)});
 $("#checkout").addEventListener("click",()=>{$("#msgCheckout").textContent=st.carr.length?"Prototipo: qui si aprirà il checkout di Shopify con questi articoli.":"Aggiungi almeno una bomboniera."});
 $("#formPrev").addEventListener("submit",e=>{e.preventDefault();const o=$("#esito");o.style.display="block";
   o.textContent=`Richiesta pronta (nel prototipo non viene inviata):\n${$("#pNome").value} · ${$("#pMail").value}\n${$("#pEv").value}, circa ${$("#pQ").value} pezzi\n${$("#pMsg").value}`});
+
+/* ---------- vasi geometrici ---------- */
+const STV=[
+ {k:"origami",n:"Origami",d:"Rombi a punta su file sfalsate, come i vasi di carta piegata."},
+ {k:"spirale",n:"Spirale",d:"Un poligono a nove lati che ruota salendo: nastri a spirale."},
+ {k:"stella",n:"Stella",d:"Stella a otto punte ritorta, con costole profonde."},
+ {k:"cristallo",n:"Cristallo",d:"Poche facce grandi, come una gemma."},
+ {k:"origami_spirale",n:"Origami a spirale",d:"Le pieghe origami girano attorno al vaso."},
+ {k:"onda",n:"Onda",d:"Costole verticali che salgono a zig-zag."},
+ {k:"nido",n:"Nido d'ape",d:"Esagoni in rilievo con la punta in alto."},
+ {k:"cuore",n:"Cuore",d:"Visto dall'alto è un cuore, con il logo su un pannello a rombo.",solo:"vaso"}];
+const OGG={vaso:{n:"Vaso",mis:"Ø 8–9 × 13 cm",p:24},portapenne:{n:"Portapenne",mis:"Ø 7–8 × 10 cm",p:18},
+ portacandela:{n:"Portacandela",mis:"Ø 7 × 5 cm · lumino LED Ø 39 mm",p:12},mini:{n:"Mini bomboniera",mis:"Ø 5 × 7 cm · nome e data incisi",min:10}};
+const MINI=[[10,4.90],[30,4.50],[60,4.20],[100,3.90]];
+const VCOL=[["Bianco","#F1EEE8"],["Salvia","#A9C3B0"],["Rosa cipria","#E8B4B8"],["Cielo","#9FB7D1"],["Vaniglia","#E9D8A6"],["Lilla","#C9B6D9"],["Albicocca","#F2C48D"],["Grigio","#B9B6B1"],["Terracotta","#D08E6E"]];
+const PAN={"origami":[0.5,0.515,1.907],"spirale":[0.5,0.5147,1.928],"stella":[0.5012,0.5132,1.923],"cristallo":[0.5012,0.5191,1.949],"origami_spirale":[0.5024,0.5141,1.917],"onda":[0.5012,0.5128,1.917],"nido":[0.5012,0.5088,1.892]};
+const vs={stile:"origami",ogg:"vaso",col:"Salvia"};
+const prezzoMini=q=>{let p=MINI[0][1];for(const [m,v] of MINI)if(q>=m)p=v;return p};
+function cardVaso(x){return `<article class="card"><img src="img/vasi/set_${x.k}.jpg" alt="Stile ${esc(x.n)}: ${x.solo?"vaso a cuore":"portacandela, vaso e portapenne"}" loading="lazy" width="900" height="623" style="aspect-ratio:900/623"><div class="corpo"><div class="riga"><h3>${esc(x.n)}</h3><span class="prezzo">da ${eur(x.solo?OGG.vaso.p:MINI[MINI.length-1][1])}</span></div><p>${esc(x.d)}</p><button class="btn ghost" type="button" data-vstile="${x.k}">Scegli</button></div></article>`}
+function vPicker(){
+  {const so=STV.find(x=>x.k===vs.stile).solo;if(so&&vs.ogg!==so){if(vs.ogg==="mini")$("#vQta").value=1;vs.ogg=so}}
+  $("#vStili").innerHTML=STV.map(x=>`<button type="button" class="chip" data-vst="${x.k}" aria-pressed="${x.k===vs.stile}">${esc(x.n)}</button>`).join("");
+  const solo=STV.find(x=>x.k===vs.stile).solo;
+  $("#vOgg").innerHTML=Object.entries(OGG).map(([k,o])=>`<button type="button" class="chip" data-vog="${k}" aria-pressed="${k===vs.ogg}" ${solo&&k!==solo?"disabled":""}>${esc(o.n)}</button>`).join("");
+  $("#vColori").innerHTML=VCOL.map(([n,h])=>`<button type="button" data-vcol="${esc(n)}" aria-pressed="${n===vs.col}" style="background:${h}" aria-label="${esc(n)}" title="${esc(n)}"></button>`).join("");
+}
+function vAnteprima(){
+  const solo=STV.find(x=>x.k===vs.stile).solo;if(solo)vs.ogg=solo;
+  const mini=vs.ogg==="mini",src=`img/vasi/${vs.ogg}_${vs.stile}.webp`,col=VCOL.find(c=>c[0]===vs.col)[1];
+  $("#vimg").src=src;const t=$("#vtinta");t.style.webkitMaskImage=t.style.maskImage=`url("${src}")`;
+  $("#vprev").style.setProperty("--c",col);
+  $("#vColNome").textContent="· "+vs.col;
+  $("#vMiniCampi").hidden=!mini;
+  const sv=$("#vnome");
+  if(mini){const [px,py,k]=PAN[vs.stile]||[.5,.5,1],cx=px*800,cy=py*800,ink=`color-mix(in srgb,${col} 62%,#2a1d18)`;
+    sv.innerHTML=`<text data-w="${124*k}" data-h="${34*k}" data-x="${cx}" data-y="${cy-13*k}" x="${cx}" y="${cy-13*k}" text-anchor="middle" font-family="Tinos,'Times New Roman',serif" font-style="italic" font-weight="700" font-size="${44*k}" fill="${ink}">${esc($("#vNome").value.trim()||"Nome")}</text><text data-w="${105*k}" data-h="${17*k}" data-x="${cx}" data-y="${cy+22*k}" x="${cx}" y="${cy+22*k}" text-anchor="middle" font-family="Arimo,Arial,sans-serif" font-weight="700" font-size="${22*k}" fill="${ink}">${esc(dataIt($("#vData").value).replaceAll("."," · "))}</text>`;adatta(sv)}
+  else sv.innerHTML="";
+  const o=OGG[vs.ogg],q=Math.max(mini?o.min:1,parseInt($("#vQta").value)||1),pz=mini?prezzoMini(q):o.p;
+  $("#vQta").min=mini?o.min:1;$("#vQtaNota").textContent=mini?"Minimo 10 pezzi, prezzo a scalare":"";
+  $("#vimg").alt=`${o.n} stile ${STV.find(x=>x.k===vs.stile).n}, colore ${vs.col}`;
+  $("#vmisure").textContent=`${o.n} ${STV.find(x=>x.k===vs.stile).n} · ${vs.stile==="cuore"?"10,7 × 9,4 × 9,2 cm":o.mis}`;
+  $("#vDet").textContent=`${q} × ${eur(pz)}`;$("#vTot").textContent=eur(pz*q);
+}
+$("#grigliaVasi").innerHTML=STV.map(cardVaso).join("");
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.vstile){vs.stile=b.dataset.vstile;vPicker();vAnteprima();$("#vasoConf").scrollIntoView()}
+  else if(b.dataset.vst){const prima=STV.find(x=>x.k===vs.stile).solo;vs.stile=b.dataset.vst;if(prima&&!STV.find(x=>x.k===vs.stile).solo)vs.ogg="vaso";vPicker();vAnteprima()}
+  else if(b.dataset.vog){vs.ogg=b.dataset.vog;if(vs.ogg==="mini"&&(parseInt($("#vQta").value)||0)<10)$("#vQta").value=30;if(vs.ogg!=="mini"&&(parseInt($("#vQta").value)||0)>=10)$("#vQta").value=1;vPicker();vAnteprima()}
+  else if(b.dataset.vcol){vs.col=b.dataset.vcol;document.querySelectorAll("[data-vcol]").forEach(x=>x.setAttribute("aria-pressed",x===b));vAnteprima()}
+});
+["#vNome","#vData","#vQta"].forEach(id=>$(id).addEventListener("input",vAnteprima));
+$("#formVaso").addEventListener("submit",e=>{e.preventDefault();const mini=vs.ogg==="mini",o=OGG[vs.ogg];
+  const q=Math.max(mini?o.min:1,parseInt($("#vQta").value)||1),pz=mini?prezzoMini(q):o.p;
+  st.carr.push({tipo:"vaso",stile:vs.stile,ogg:vs.ogg,col:vs.col,nome:mini?($("#vNome").value.trim()||"Nome"):"",data:mini?dataIt($("#vData").value):"",q,tot:pz*q});
+  salva();carrello();apri(true)});
+vPicker();(document.fonts?document.fonts.ready:Promise.resolve()).then(vAnteprima);
 
 fetch("modelli.json").then(r=>r.json()).then(d=>{M=d;griglia();modelliPicker();carrello();
   (document.fonts?document.fonts.ready:Promise.resolve()).then(anteprima)}).catch(()=>{$("#griglia").innerHTML='<p class="vuoto">Non riesco a caricare i modelli.</p>'});
