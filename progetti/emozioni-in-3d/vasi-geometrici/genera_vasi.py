@@ -2,28 +2,31 @@
 """
 Emozioni in 3D - Linea "Vasi geometrici".
 
-Ogni vaso è costruito ad anelli: in ogni anello ci sono M punti attorno all'asse, e due anelli vicini
-sono uniti da triangoli piatti. Cambiando per ogni anello
-  - la rotazione (fase, in frazioni di passo),
-  - la distanza dall'asse (profilo + pieghe dentro/fuori),
-  - la forma della sezione (poligono, stella...)
-si ottengono stili diversi: origami, spirale, stella ritorta, cristallo, origami a spirale.
+STILI (tutti disegnati da noi):
+  origami, spirale, stella, cristallo, origami_spirale, onda   -> costruiti ad anelli di triangoli piatti
+  nido                                                         -> nido d'ape: esagoni in rilievo
 
-Il vaso è cavo (parete costante), con fondo pieno e il logo Emozioni in 3D inciso sotto il fondo.
+OGGETTI per ogni stile:
+  vaso         ~ 13 cm, logo Emozioni in 3D inciso sotto il fondo
+  portacandela ~ 5 cm, ci sta un lumino (Ø 39 mm) - usare lumini LED: il PLA non regge la fiamma
+  portapenne   ~ 10 cm
+  mini         ~ 7 cm, bomboniera: nome e data incisi su un pannello a rombo, logo sotto il fondo
 
-Uso:  python3 genera_vasi.py            -> tutti i modelli
-      python3 genera_vasi.py spirale     -> solo quello
+Uso:
+  python3 genera_vasi.py                                   -> tutti gli stili, tutti gli oggetti
+  python3 genera_vasi.py --stili spirale,nido --oggetti mini --nome "Giulia" --data "12 · 05 · 2027"
 """
-import os, sys
+import argparse, os, sys
 import numpy as np
-from manifold3d import Manifold, Mesh, JoinType, OpType
+from manifold3d import Manifold, Mesh, CrossSection, JoinType, OpType, FillRule
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(QUI, "..", "..", "..", "strumenti"))
 sys.path.insert(0, os.path.join(QUI, "..", "..", "pinup-cafe", "addobbi-natale"))
 from marchio import logo_emozioni                      # noqa: E402
 from genera_addobbi import scrivi_3mf, COLORI           # noqa: E402
-
-PARETE, FONDO, INCISIONE_LOGO, LOGO = 2.0, 2.4, 0.6, 34.0
+R_ = JoinType.Round
+FONT_NOME = "/usr/share/fonts/truetype/liberation/LiberationSerif-BoldItalic.ttf"
+FONT_DATA = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 
 def bombato(u, base=0.78, pancia=1.0, bocca=0.84, dove=0.45):
     """profilo liscio: raggio relativo a quota u (0 = fondo, 1 = bocca)"""
@@ -31,50 +34,60 @@ def bombato(u, base=0.78, pancia=1.0, bocca=0.84, dove=0.45):
         t = u / dove; return base + (pancia - base) * np.sin(t * np.pi / 2)
     t = (u - dove) / (1 - dove); return pancia + (bocca - pancia) * (1 - np.cos(t * np.pi / 2))
 
-# ------------------------------------------------------------------ i modelli
-# ogni modello: M punti per anello, N file, altezza H, raggio R e una funzione anello(i, u, k) -> (fase, raggio per punto)
-def origami(i, u, k, M):
+# ------------------------------------------------------------------ stili ad anelli
+# ogni funzione: (i, u, k, M, N, P) -> (fase in passi, raggio relativo di ogni punto); P = profilo(u)
+def origami(i, u, k, M, N, P):
     """come la foto: file sfalsate di mezzo passo, alternate fuori / dentro -> rombi a punta"""
-    fase = 0.5 * (i % 2)
-    piega = 1.0 if i in (0, 10) else (1.10 if i % 2 else 0.94)
-    return fase, np.full(M, bombato(u, 0.86, 1.0, 0.9, 0.5) * piega)
+    piega = 1.0 if i in (0, N) else (1.10 if i % 2 else 0.94)
+    return 0.5 * (i % 2), np.full(M, P * piega)
 
-def spirale(i, u, k, M):
-    """poligono a 9 lati che ruota salendo: le facce diventano nastri a spirale"""
-    return i * 0.22, np.full(M, bombato(u, 0.74, 1.0, 0.8, 0.42))
+def spirale(i, u, k, M, N, P):
+    """poligono che ruota salendo: le facce diventano nastri a spirale"""
+    return i * 0.22, np.full(M, P)
 
-def stella(i, u, k, M):
+def stella(i, u, k, M, N, P):
     """stella a 8 punte ritorta: costole profonde che girano attorno al vaso"""
-    r = np.where(k % 2 == 0, 1.0, 0.74)
-    return i * 0.12, r * bombato(u, 0.8, 1.0, 0.86, 0.5)
+    return i * 0.12, np.where(k % 2 == 0, 1.0, 0.74) * P
 
-def cristallo(i, u, k, M):
-    """poche facce grandi come una gemma: anelli sfalsati, profilo a lanterna"""
-    fase = 0.5 * (i % 2)
-    return fase, np.full(M, bombato(u, 0.62, 1.0, 0.72, 0.5))
+def cristallo(i, u, k, M, N, P):
+    """poche facce grandi come una gemma"""
+    return 0.5 * (i % 2), np.full(M, P)
 
-def origami_spirale(i, u, k, M):
+def origami_spirale(i, u, k, M, N, P):
     """pieghe origami che girano: rombi disposti su una spirale"""
-    fase = 0.5 * (i % 2) + i * 0.32
-    piega = 1.0 if i in (0, 12) else (1.09 if i % 2 else 0.95)
-    return fase, np.full(M, bombato(u, 0.8, 1.0, 0.86, 0.5) * piega)
+    piega = 1.0 if i in (0, N) else (1.09 if i % 2 else 0.95)
+    return 0.5 * (i % 2) + i * 0.32, np.full(M, P * piega)
 
-MODELLI = {
-    #  nome             funzione          M   N   altezza raggio   colore render
-    "origami":         (origami,         14, 10, 130.0, 42.0, "#EDEAE4"),
-    "spirale":         (spirale,          9, 26, 130.0, 42.0, "#A9C3B0"),
-    "stella":          (stella,          16, 30, 120.0, 44.0, "#E8B4B8"),
-    "cristallo":       (cristallo,        7,  6, 115.0, 46.0, "#9FB7D1"),
-    "origami_spirale": (origami_spirale, 12, 12, 135.0, 40.0, "#E9D8A6"),
+def onda(i, u, k, M, N, P):
+    """costole verticali che salgono a zig-zag: girano a destra, poi a sinistra (2 onde in altezza)"""
+    tri = 2 * abs((u * 2.0) % 1.0 - 0.5)          # onda triangolare 0..1
+    return 1.3 * tri, np.where(k % 2 == 0, 1.0, 0.84) * P
+
+#  nome: (funzione, M, N per 130 mm, profilo del vaso, colore render)
+STILI = {
+    "origami":         (origami,         14, 10, (0.86, 1.0, 0.90, 0.5),  "#EDEAE4"),
+    "spirale":         (spirale,          9, 26, (0.74, 1.0, 0.80, 0.42), "#A9C3B0"),
+    "stella":          (stella,          16, 30, (0.80, 1.0, 0.86, 0.5),  "#E8B4B8"),
+    "cristallo":       (cristallo,        7,  6, (0.62, 1.0, 0.72, 0.5),  "#9FB7D1"),
+    "origami_spirale": (origami_spirale, 12, 12, (0.80, 1.0, 0.86, 0.5),  "#E9D8A6"),
+    "onda":            (onda,            20, 26, (0.84, 1.0, 0.88, 0.5),  "#C9B6D9"),
+    "nido":            (None,             0,  0, None,                     "#F2C48D"),
+}
+#  oggetto: altezza, raggio, parete, fondo, profilo (None = quello dello stile)
+OGGETTI = {
+    "vaso":         (130.0, 42.0, 2.0, 2.4, None),
+    "portacandela": (50.0,  36.0, 2.0, 2.4, (0.92, 1.0, 0.90, 0.5)),
+    "portapenne":   (100.0, 38.0, 2.0, 2.4, (0.95, 1.0, 0.97, 0.5)),
+    "mini":         (70.0,  24.0, 1.6, 1.8, None),
 }
 
-# ------------------------------------------------------------------ costruzione
-def guscio(funz, M, N, H, R):
+# ------------------------------------------------------------------ costruzione ad anelli
+def guscio_anelli(funz, M, N, H, R, prof):
     verts, anelli, fasi = [], [], []
     k = np.arange(M)
     for i in range(N + 1):
         u = i / N
-        fase, r = funz(i, u, k, M)
+        fase, r = funz(i, u, k, M, N, bombato(u, *prof))
         a = (k + fase) / M * 2 * np.pi
         anelli.append(list(range(len(verts), len(verts) + M))); fasi.append(fase)
         verts += [(R * rr * np.cos(aa), R * rr * np.sin(aa), u * H) for rr, aa in zip(r, a)]
@@ -85,17 +98,20 @@ def guscio(funz, M, N, H, R):
         tri.append([c1, anelli[-1][j], anelli[-1][(j + 1) % M]])
     for i in range(N):
         A, B, d = anelli[i], anelli[i + 1], fasi[i + 1] - fasi[i]
-        # B ruota di d passi rispetto ad A: si sposta di passi interi per riallineare gli indici
+        # B ruota di d passi rispetto ad A: riallineo gli indici di passi interi, resta -0.5 <= d <= 0.5
         s = int(np.floor(d + 1e-9)); d -= s
         if d > 0.5:
             s += 1; d -= 1
-        B = B[-s:] + B[:-s] if s else B   # B[j] ora è il punto di B più vicino ad A[j], con -0.5 <= d <= 0.5
+        B = [B[(j - s) % M] for j in range(M)]   # B'[j] = B[j - s]: ora B'[j] dista d passi da A[j]
         for j in range(M):
             j1 = (j + 1) % M
             if d >= 0:
                 tri += [[A[j], A[j1], B[j]], [A[j1], B[j1], B[j]]]
             else:
                 tri += [[A[j], B[j1], B[j]], [A[j], A[j1], B[j1]]]
+    return manifold_da(verts, tri)
+
+def manifold_da(verts, tri):
     V = np.array(verts, np.float32); F = np.array(tri, np.uint32)
     m = Manifold(Mesh(vert_properties=V, tri_verts=F))
     if m.status().name != "NoError" or m.volume() <= 0:
@@ -103,38 +119,138 @@ def guscio(funz, M, N, H, R):
     assert m.status().name == "NoError" and m.volume() > 0, m.status()
     return m
 
-def vaso(nome):
-    funz, M, N, H, R, _ = MODELLI[nome]
-    est = guscio(funz, M, N, H, R)
+# ------------------------------------------------------------------ nido d'ape
+def guscio_nido(H, R):
+    """cilindro a 36 facce rivestito di esagoni a punta in rilievo, con fianchi a 45 gradi"""
+    C = 12                                   # esagoni per giro
+    w = 2 * np.pi * R / C                    # larghezza di un esagono (piatto-piatto) + fuga
+    fuga = max(0.9, w * 0.06)
+    s = (w - fuga) / np.sqrt(3)              # raggio dell'esagono (punta in alto: niente sbalzi)
+    rilievo = min(2.4, s * 0.2)
+    passo_z = 1.5 * (s + fuga / np.sqrt(3))
+    corpo = Manifold.cylinder(H, R, R, 36)
+    esa = CrossSection([np.array([(s * np.cos(j * np.pi / 3), s * np.sin(j * np.pi / 3)) for j in range(6)])])   # punta su X -> dopo la rotazione punta in alto
+    piastra = Manifold.batch_hull([Manifold.extrude(esa, 0.01), Manifold.extrude(esa.offset(-rilievo, JoinType.Miter), 0.01).translate([0, 0, rilievo])])
+    sag = R - np.sqrt(R ** 2 - (w / 2) ** 2) + 0.4      # quanto affonda nel cilindro per toccarlo ovunque
+    piastra = piastra + Manifold.extrude(esa, sag).translate([0, 0, -sag])
+    tessere = []
+    for r_ in range(int(H / passo_z) + 2):
+        z = r_ * passo_z
+        for c in range(C):
+            th = (c + 0.5 * (r_ % 2)) / C * 2 * np.pi
+            t = piastra.rotate([0, 90, 0])                      # normale verso +X, punta verso +Z
+            t = t.translate([R - 0.01, 0, z]).rotate([0, 0, np.degrees(th)])
+            tessere.append(t)
+    tutto = Manifold.batch_boolean([corpo] + tessere, OpType.Add)
+    return tutto ^ Manifold.cube([4 * R, 4 * R, H]).translate([-2 * R, -2 * R, 0])
+
+# ------------------------------------------------------------------ testo
+def testo_2d(stringa, font, larg, alt):
+    """testo centrato in un riquadro larg x alt mm, ridotto se non ci sta"""
+    from PIL import Image, ImageDraw, ImageFont
+    import cv2
+    PX = 24.0
+    f = ImageFont.truetype(font, int(alt * PX * 1.35))
+    x0, y0, x1, y1 = f.getbbox(stringa)
+    img = Image.new("L", (x1 - x0 + 20, y1 - y0 + 20), 0)
+    ImageDraw.Draw(img).text((10 - x0, 10 - y0), stringa, font=f, fill=255)
+    m = (np.array(img) > 127).astype(np.uint8)
+    cnts, _ = cv2.findContours(m, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+    hh, ww = m.shape
+    polys = [np.column_stack([(c[:, 0, 0] - ww / 2), (hh / 2 - c[:, 0, 1])]).astype(float)
+             for c in (cv2.approxPolyDP(c, 0.8, True) for c in cnts) if len(c) >= 3]
+    cs = CrossSection(polys, FillRule.EvenOdd)
+    b = cs.bounds(); sc = min(larg / (b[2] - b[0]), alt / (b[3] - b[1]))
+    return cs.translate([-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2]).scale([sc, sc])
+
+# ------------------------------------------------------------------ oggetto finito
+def costruisci(stile, oggetto, nome="", data=""):
+    H, R, parete, fondo, prof_ogg = OGGETTI[oggetto]
+    funz, M, N0, prof_stile, _ = STILI[stile]
+    if funz is None:
+        est = guscio_nido(H, R * 0.9)
+    else:
+        prof = prof_ogg or prof_stile
+        N = max(3, int(round(N0 * (H / 130.0) * (42.0 / R))))
+        est = guscio_anelli(funz, M, N, H, R, prof)
     # cavità: per ogni fetta di 1 mm, la sezione esterna rientrata della parete
     fette = []
-    for z in np.arange(FONDO, H, 1.0):
-        sez = est.slice(min(z + 0.5, H - 0.01)).offset(-PARETE, JoinType.Miter)
-        alto = 10.0 if z + 1.0 >= H else 1.01
-        fette.append(Manifold.extrude(sez, alto).translate([0, 0, z]))
+    for z in np.arange(fondo, H, 1.0):
+        sez = est.slice(min(z + 0.5, H - 0.01)).offset(-parete, JoinType.Miter)
+        fette.append(Manifold.extrude(sez, 10.0 if z + 1.0 >= H else 1.01).translate([0, 0, z]))
     cav = Manifold.batch_boolean(fette, OpType.Add)
-    # logo inciso sotto il fondo, specchiato perché si legga girando il vaso
-    logo = logo_emozioni(LOGO).mirror([1, 0])
-    inc = Manifold.extrude(logo, INCISIONE_LOGO + 0.01).translate([0, 0, -0.01])
-    v = est - cav - inc
+
+    if oggetto == "mini" and (nome or data):
+        est, cav, inc_testo = pannello_nome(est, cav, H, parete, nome, data)
+    else:
+        inc_testo = Manifold()
+
+    # logo sotto il fondo, specchiato perché si legga girando l'oggetto; largo quanto il fondo permette
+    fondo_sez = est.slice(0.1).offset(-3.0, R_)
+    larg = 34.0
+    while larg > 20 and (logo_emozioni(larg).offset(1.0, R_) - fondo_sez).area() > 0.5:
+        larg -= 1.0
+    inc = Manifold.extrude(logo_emozioni(larg).mirror([1, 0]), 0.6 + 0.01).translate([0, 0, -0.01])
+    v = est - cav - inc - inc_testo
     pezzi = v.decompose()
     if len(pezzi) > 1:
         v = max(pezzi, key=lambda p: p.volume())
     return v
 
-def salva(nome, v):
+def pannello_nome(est, cav, H, parete, nome, data):
+    """pannello a rombo incassato sul fianco +X con nome e data incisi (come sul vaso a cuore)"""
+    ZC = H * 0.5
+    pts = np.vstack(est.slice(ZC).to_polygons())
+    ang = np.arctan2(pts[:, 1], pts[:, 0])
+    vicino = np.abs(ang) < 0.5
+    x_max = pts[vicino, 0].max()
+    righe = []
+    if nome:
+        righe.append(testo_2d(nome, FONT_NOME, 26.0, 7.0))
+    if data:
+        righe.append(testo_2d(data, FONT_DATA, 22.0, 3.6))
+    testo = CrossSection()
+    y = 0.0
+    alt = [r.bounds()[3] - r.bounds()[1] for r in righe]
+    tot = sum(alt) + 2.0 * (len(righe) - 1)
+    y = tot / 2
+    for r, h in zip(righe, alt):
+        testo = testo + r.translate([0, y - h / 2]); y -= h + 2.0
+    b = testo.bounds()
+    hw, hh = (b[2] - b[0]) / 2 + 2.5, (b[3] - b[1]) / 2 + 2.5
+    rombo = CrossSection([np.array([(-hw - hh * 0.45, 0), (-hw, -hh), (hw, -hh), (hw + hh * 0.45, 0), (hw, hh), (-hw, hh)])])
+    def faccia(xp):
+        t = est ^ Manifold.cube([0.2, 400, 400]).translate([xp - 0.1, -200, -200])
+        return t.translate([-xp, 0, -ZC]).rotate([0, 0, -90]).rotate([-90, 0, 0]).project()
+    X = x_max - 1.0
+    while (testo.offset(1.2, R_) - faccia(X)).area() > 0.3 and x_max - X < 7:
+        X -= 0.4
+    prisma = Manifold.batch_hull([Manifold.extrude(rombo, 0.01), Manifold.extrude(rombo.offset(12, JoinType.Miter), 0.01).translate([0, 0, 12])])
+    est = est - prisma.rotate([90, 0, 90]).translate([X, 0, ZC])
+    inc = Manifold.extrude(testo, 0.6 + 0.01).rotate([90, 0, 90]).translate([X - 0.6, 0, ZC])
+    cav = cav - Manifold.extrude(rombo.offset(14.0, R_), 60).rotate([90, 0, 90]).translate([X - parete - 0.6, 0, ZC])
+    return est, cav, inc
+
+def salva(nome_file, v):
     import trimesh
     os.makedirs(os.path.join(QUI, "parti"), exist_ok=True); os.makedirs(os.path.join(QUI, "stampa"), exist_ok=True)
     me = v.to_mesh()
     tm = trimesh.Trimesh(np.asarray(me.vert_properties)[:, :3], np.asarray(me.tri_verts), process=False)
-    tm.export(os.path.join(QUI, "parti", f"{nome}.stl"))
+    tm.export(os.path.join(QUI, "parti", f"{nome_file}.stl"))
     COLORI.update({"bianco": "#F4F4F0"})
-    scrivi_3mf(os.path.join(QUI, "stampa", f"vaso_{nome}.3mf"), [(f"vaso_{nome}", [("vaso", "bianco", v)], (0, 0))])
+    scrivi_3mf(os.path.join(QUI, "stampa", f"{nome_file}.3mf"), [(nome_file, [("pezzo", "bianco", v)], (0, 0))])
     return tm.is_watertight
 
 if __name__ == "__main__":
-    for nome in (sys.argv[1:] or MODELLI):
-        v = vaso(nome); bb = v.bounding_box()
-        ok = salva(nome, v)
-        print(f"{nome:16s} {bb[3]-bb[0]:.0f} x {bb[4]-bb[1]:.0f} x {bb[5]-bb[2]:.0f} mm | {v.volume()/1000:.0f} cm3 "
-              f"(~{v.volume()*1.24/1000:.0f} g PLA) | chiuso {ok}")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--stili", default=",".join(STILI))
+    ap.add_argument("--oggetti", default=",".join(OGGETTI))
+    ap.add_argument("--nome", default="Giulia")
+    ap.add_argument("--data", default="12 · 05 · 2027")
+    a = ap.parse_args()
+    for ogg in a.oggetti.split(","):
+        for st in a.stili.split(","):
+            v = costruisci(st, ogg, a.nome, a.data)
+            nf = f"{ogg}_{st}"
+            ok = salva(nf, v); bb = v.bounding_box()
+            print(f"{nf:26s} {bb[3]-bb[0]:.0f} x {bb[4]-bb[1]:.0f} x {bb[5]-bb[2]:.0f} mm | {v.volume()*1.24/1000:.0f} g PLA | chiuso {ok}", flush=True)
