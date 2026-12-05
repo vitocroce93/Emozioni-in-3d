@@ -133,13 +133,13 @@ footer img{height:40px;width:auto}
 .vista{display:flex;gap:6px;justify-self:center;background:var(--blush);border-radius:999px;padding:4px}
 .vista button{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:700 14px "Nunito Sans";cursor:pointer}
 .vista button[aria-pressed=true]{background:var(--card);color:var(--cu);box-shadow:0 1px 3px rgb(0 0 0/.12)}
-model-viewer{width:100%;aspect-ratio:1;border-radius:16px;background:radial-gradient(ellipse at 50% 80%,color-mix(in srgb,var(--blush) 70%,#c9b9a8) 0,var(--blush) 60%);--poster-color:transparent}
+model-viewer{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:16px;background:radial-gradient(ellipse at 50% 80%,color-mix(in srgb,var(--blush) 70%,#c9b9a8) 0,var(--blush) 60%);--poster-color:transparent}
 .v3d[hidden],.vprev[hidden]{display:none}
-.fioriere{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;margin-top:28px}
+.fioriere{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:28px}
 .fioriere figure{margin:0;border-radius:18px;overflow:hidden;background:#e6d9c9;display:grid}
-.fioriere img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.fioriere img{width:100%;height:auto;aspect-ratio:21/4;object-fit:cover}
 .fioriere figcaption{padding:12px 16px;font-size:15px;color:var(--soft);background:var(--card)}
-@media(max-width:700px){.fioriere{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fioriere img{aspect-ratio:3/1}}
 .scelte{display:flex;flex-wrap:wrap;gap:8px}
 .scelte .chip{min-height:42px;padding:0 14px;font-size:14px}
 .scelte .chip:disabled{opacity:.4;cursor:not-allowed}
@@ -267,8 +267,8 @@ model-viewer{width:100%;aspect-ratio:1;border-radius:16px;background:radial-grad
     </form>
   </div>
   <div class="fioriere">
-    <figure><img src="img/vasi/fioriere.jpg" alt="Sette fioriere geometriche colorate, ognuna con una piantina grassa a rosetta" width="1600" height="900" loading="lazy"><figcaption>Fioriere con piantina grassa, per vasetti da 8,5 cm</figcaption></figure>
-    <figure><img src="img/vasi/fioriere_mini.jpg" alt="Sette mini fioriere con piantina grassa e il nome Giulia inciso" width="1600" height="900" loading="lazy"><figcaption>Mini con piantina: la bomboniera che cresce, con nome e data</figcaption></figure>
+    <figure><img src="img/vasi/fioriere.jpg" alt="Sette fioriere geometriche colorate, ognuna con una piantina grassa a rosetta" width="2100" height="400" loading="lazy"><figcaption>Fioriere con piantina grassa, per vasetti da 8,5 cm</figcaption></figure>
+    <figure><img src="img/vasi/fioriere_mini.jpg" alt="Sette mini fioriere con piantina grassa e il nome Giulia inciso" width="2100" height="400" loading="lazy"><figcaption>Mini con piantina: la bomboniera che cresce, con nome e data</figcaption></figure>
   </div>
   <div class="mini-foto"><img src="img/vasi/mini_tutti.jpg" alt="Sette mini vasi bomboniera, uno per stile e colore, ognuno con il nome Giulia e la data incisi su un pannello" width="1400" height="543" loading="lazy"></div>
   <p class="esempio" style="margin-top:10px">Immagini: rendering dei modelli reali. Nei mini il nome è un esempio.</p>
@@ -434,7 +434,7 @@ const OGG={vaso:{n:"Vaso",mis:"Ø 8–9 × 13 cm",p:24},portapenne:{n:"Portapenn
 const MINI=[[10,4.90],[30,4.50],[60,4.20],[100,3.90]];
 const MINIF=[[10,5.90],[30,5.40],[60,5.00],[100,4.60]];
 const VCOL=[["Bianco","#F1EEE8"],["Salvia","#A9C3B0"],["Rosa cipria","#E8B4B8"],["Cielo","#9FB7D1"],["Vaniglia","#E9D8A6"],["Lilla","#C9B6D9"],["Albicocca","#F2C48D"],["Grigio","#B9B6B1"],["Terracotta","#D08E6E"]];
-const PAN={"origami":[0.5,0.515,1.907],"spirale":[0.5,0.5147,1.928],"stella":[0.5012,0.5132,1.923],"cristallo":[0.5012,0.5191,1.949],"origami_spirale":[0.5024,0.5141,1.917],"onda":[0.5012,0.5128,1.917],"nido":[0.5012,0.5088,1.892]};
+const PAN={"mini":{"origami":[0.5,0.515,1.907],"spirale":[0.5,0.5147,1.928],"stella":[0.5012,0.5132,1.923],"cristallo":[0.5012,0.5191,1.949],"origami_spirale":[0.5024,0.5141,1.917],"onda":[0.5012,0.5128,1.917],"nido":[0.5012,0.5088,1.892]},"fioriera_mini":{"origami":[0.501,0.5379,1.768],"spirale":[0.5011,0.5412,1.978],"stella":[0.499,0.5361,1.668],"cristallo":[0.5011,0.5404,1.958],"origami_spirale":[0.5032,0.5454,1.891],"onda":[0.499,0.5404,1.827],"nido":[0.5011,0.5324,1.948]}};
 const vs={stile:"origami",ogg:"vaso",col:"Salvia"};
 const prezzoMini=(q,L=MINI)=>{let p=L[0][1];for(const [m,v] of L)if(q>=m)p=v;return p};
 const prezzoBase=(o,q)=>o.min?prezzoMini(q,o.listino?MINIF:MINI):o.p;

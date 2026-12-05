@@ -30,7 +30,7 @@ def esporta(nome_file, stl, tipo_pianta=None):
     if tipo_pianta:
         p = trimesh.load(os.path.join(QUI, "parti", f"pianta_{tipo_pianta}.stl"))
         t = trimesh.load(os.path.join(QUI, "parti", f"terra_{tipo_pianta}.stl"))
-        sc.add_geometry(pezzo(p, "pianta", [0.50, 0.68, 0.57, 1.0], 0.6, 5000, piatto=False), geom_name="pianta")
+        sc.add_geometry(pezzo(p, "pianta", [0.17, 0.32, 0.22, 1.0], 0.6, 5000, piatto=False), geom_name="pianta")
         sc.add_geometry(pezzo(t, "terra", [0.24, 0.18, 0.13, 1.0], 0.95, 200), geom_name="terra")
     sc.export(os.path.join(OUT, nome_file + ".glb"))
     return os.path.getsize(os.path.join(OUT, nome_file + ".glb"))

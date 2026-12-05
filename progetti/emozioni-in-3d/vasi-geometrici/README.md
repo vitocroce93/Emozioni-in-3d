@@ -14,16 +14,28 @@ Linea di oggetti a facce piatte, tutti disegnati da noi: nessuna licenza di terz
 | `cristallo` | poche facce grandi, forma a gemma |
 | `origami_spirale` | pieghe origami che girano attorno al vaso |
 | `onda` | costole verticali che salgono a zig-zag |
-| `nido` | nido d'ape: esagoni in rilievo con la punta in alto |
+| `nido` | nido d'ape: esagoni in rilievo con la punta in alto, interno liscio |
 
 ## Oggetti (per ogni stile)
 
 | Oggetto | Misure circa | PLA circa | Note |
 |---|---|---|---|
-| `vaso` | Ø 82–91 × 130 mm | 75–103 g | |
-| `portapenne` | Ø 73–84 × 100 mm | 64–73 g | |
-| `portacandela` | Ø 69–77 × 50 mm | 33–39 g | ci sta un lumino Ø 39 mm (controllato su tutti): **usare lumini LED**, il PLA non regge la fiamma |
-| `mini` (bomboniera) | Ø 46–53 × 70 mm | 20–28 g | **nome e data incisi** su un pannello a rombo, parete 1,6 mm |
+| `vaso` | Ø 81–91 × 130 mm | 75–133 g (il nido è il più pesante) | |
+| `portapenne` | Ø 73–84 × 100 mm | 64–90 g | |
+| `portacandela` | Ø 69–77 × 50 mm | 33–46 g | ci sta un lumino Ø 39 mm (controllato su tutti): **usare lumini LED**, il PLA non regge la fiamma |
+| `mini` (bomboniera) | Ø 46–53 × 70 mm | 20–31 g | **nome e data incisi** su un pannello a rombo, parete 1,6 mm |
+| `fioriera` | Ø 97–121 × 78 mm | 69–113 g | coprivaso per **piantina grassa** in vasetto da vivaio Ø 8,5 cm |
+| `fioriera_mini` | Ø 71–83 × 56 mm | 31–54 g | coprivaso per vasetto Ø 5,5 cm, con **nome e data**: la bomboniera con piantina |
+
+### Fioriere per piantine grasse
+
+![Fioriere](rendering/fioriere.jpg)
+![Mini con piantina](rendering/fioriere_mini.jpg)
+
+- La piantina resta nel suo **vasetto di plastica del vivaio**: si sfila per annaffiare, poi si rimette. Così il vaso stampato resta asciutto e non servono fori o sottovasi.
+- La larghezza di ogni fioriera è calcolata **stile per stile** perché il vasetto (Ø 8,5 × 7,2 cm, oppure Ø 5,5 × 5 cm, a tronco di cono) entri con 1,5 mm di gioco. Il programma lo controlla da solo a ogni quota.
+- Prima di stampare in serie, **misura i vasetti del tuo fornitore**. Se sono diversi, cambia `VASETTI` in `genera_vasi.py` e rigenera.
+- La piantina dei rendering e del 3D (`pianta.py`) serve solo per le immagini: non si stampa.
 
 ![Set coordinati](rendering/set_origami.jpg)
 ![Mini bomboniere](rendering/mini_tutti.jpg)
@@ -46,10 +58,15 @@ Il nome si adatta da solo al pannello: con nomi lunghi diventa più piccolo. Per
 - Vanno bene il PLA Matte pastello, il bianco e il PLA Silk.
 - Non sono stagni garantiti: per i fiori freschi metti dentro una provetta o un bicchiere.
 
+## Sito: anteprime e 3D
+
+- `render_sito.py`: anteprime bianche su sfondo trasparente, che la pagina colora. Per le fioriere fa due livelli separati, vaso e piantina.
+- `esporta_glb.py <cartella>`: modelli 3D leggeri (.glb, al massimo 0,7 MB) per la vista che si gira col dito. Il materiale `pla` lo colora la pagina, e piantina e terriccio si possono nascondere.
+
 ## Rigenerare e inventare nuove forme
 
 ```bash
-python3 genera_vasi.py                                         # tutto (7 stili x 4 oggetti)
+python3 genera_vasi.py                                         # tutto (7 stili x 6 oggetti)
 python3 genera_vasi.py --stili spirale --oggetti vaso          # un pezzo solo
 blender -b -P render.py -- out.png 48 "#A9C3B0" tre_quarti vaso_spirale 0
 blender -b -P render.py -- out.png 48 "#A9C3B0" tre_quarti portacandela_spirale,vaso_spirale,portapenne_spirale 0 1.35
