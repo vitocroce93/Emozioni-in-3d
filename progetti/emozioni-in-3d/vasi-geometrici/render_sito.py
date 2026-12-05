@@ -7,6 +7,8 @@ from bpy_extras.object_utils import world_to_camera_view
 a = sys.argv[sys.argv.index("--") + 1:]
 OUT, STL, VISTA, ROTZ, ZOOM = a[0], a[1], a[2], float(a[3]), float(a[4])
 CAMP = int(a[5]) if len(a) > 5 else 32
+PIANTA = a[6] if len(a) > 6 else ""     # fioriera | fioriera_mini: aggiunge piantina e terra
+STRATO = a[7] if len(a) > 7 else "vaso"  # vaso: solo il vaso bianco | pianta: solo pianta e terra (il vaso nasconde ciò che sta dietro)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = CAMP
 sc.cycles.use_denoising = False; sc.render.resolution_x = sc.render.resolution_y = 800
@@ -18,6 +20,20 @@ o.scale = (0.0075,) * 3; o.rotation_euler = (0, 0, math.radians(ROTZ))
 m = bpy.data.materials.new("b"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
 b.inputs["Base Color"].default_value = (0.8, 0.8, 0.8, 1); b.inputs["Roughness"].default_value = 0.5
 o.data.materials.append(m)
+if PIANTA:
+    import os
+    cart = os.path.join(os.path.dirname(os.path.abspath(__file__)), "parti")
+    for parte, col, rug in (("pianta", (0.27, 0.45, 0.33, 1), 0.6), ("terra", (0.07, 0.045, 0.03, 1), 0.95)):
+        bpy.ops.wm.stl_import(filepath=os.path.join(cart, f"{parte}_{PIANTA}.stl")); p = bpy.context.selected_objects[0]
+        p.scale = o.scale; p.rotation_euler = o.rotation_euler
+        if parte == "pianta":
+            p.data.polygons.foreach_set("use_smooth", [True] * len(p.data.polygons))
+        mm = bpy.data.materials.new(parte); mm.use_nodes = True; bb = mm.node_tree.nodes["Principled BSDF"]
+        bb.inputs["Base Color"].default_value = col; bb.inputs["Roughness"].default_value = rug; p.data.materials.append(mm)
+        if STRATO == "vaso":
+            p.is_holdout = True        # nel livello del vaso la pianta non c'è, ma copre il vaso dietro di lei
+    if STRATO == "pianta":
+        o.is_holdout = True            # nel livello della pianta il vaso è un buco trasparente
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
 w.node_tree.nodes["Background"].inputs[0].default_value = (1, 1, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 0.2
 sole = bpy.data.lights.new("s", "SUN"); sole.energy = 3.0; sole.angle = math.radians(3)

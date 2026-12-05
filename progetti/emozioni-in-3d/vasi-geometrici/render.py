@@ -31,6 +31,18 @@ larg = [max(v[0] for v in o.bound_box) * 0.0075 * 2 for o in oggetti]
 x = -(sum(larg) + 0.12 * (len(larg) - 1)) / 2
 for o, l in zip(oggetti, larg):
     o.location.x = x + l / 2; x += l + 0.12
+# coprivasi: aggiungo la piantina grassa e il terriccio, nella stessa posizione del vaso
+for o, nome in zip(oggetti, STL.split(",")):
+    tipo = "fioriera_mini" if nome.startswith("fioriera_mini") else ("fioriera" if nome.startswith("fioriera") else None)
+    if not tipo:
+        continue
+    for parte, colore, rug in (("pianta", "#8DB39B", 0.55), ("terra", "#4A3A2E", 0.95)):
+        bpy.ops.wm.stl_import(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), "parti", f"{parte}_{tipo}.stl"))
+        p = bpy.context.selected_objects[0]
+        if parte == "pianta":
+            p.data.polygons.foreach_set("use_smooth", [True] * len(p.data.polygons))
+        p.scale = o.scale; p.rotation_euler = o.rotation_euler; p.location = o.location
+        p.data.materials.append(mat(parte + nome, colore, rug))
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
 w.node_tree.nodes["Background"].inputs[0].default_value = rgb("#E8DCCB"); w.node_tree.nodes["Background"].inputs[1].default_value = 0.25
 bpy.ops.mesh.primitive_plane_add(size=20); bpy.context.object.data.materials.append(mat("tavolo", "#DCCBB4", 0.7))

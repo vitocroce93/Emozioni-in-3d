@@ -79,7 +79,13 @@ OGGETTI = {
     "portacandela": (50.0,  36.0, 2.0, 2.4, (0.92, 1.0, 0.90, 0.5)),
     "portapenne":   (100.0, 38.0, 2.0, 2.4, (0.95, 1.0, 0.97, 0.5)),
     "mini":         (70.0,  24.0, 1.6, 1.8, None),
+    # coprivasi per piantine grasse: il vasetto di plastica del vivaio entra dentro (si sfila per annaffiare)
+    "fioriera":      (78.4, 46.0, 2.0, 2.4, (0.86, 1.0, 0.98, 0.6)),
+    "fioriera_mini": (56.0, 31.0, 1.6, 1.8, (0.86, 1.0, 0.98, 0.6)),
 }
+# vasetti da vivaio: (Ø sopra, Ø sotto, altezza) in mm, più 1,5 mm di gioco sul raggio
+VASETTI = {"fioriera": (85.0, 64.0, 72.0), "fioriera_mini": (55.0, 42.0, 50.0)}
+GIOCO_VASETTO = 1.5
 
 # ------------------------------------------------------------------ costruzione ad anelli
 def guscio_anelli(funz, M, N, H, R, prof):
@@ -164,8 +170,9 @@ def testo_2d(stringa, font, larg, alt):
     return cs.translate([-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2]).scale([sc, sc])
 
 # ------------------------------------------------------------------ oggetto finito
-def costruisci(stile, oggetto, nome="", data="", vuoto=False):
-    H, R, parete, fondo, prof_ogg = OGGETTI[oggetto]
+def costruisci(stile, oggetto, nome="", data="", vuoto=False, R=None):
+    H, R0, parete, fondo, prof_ogg = OGGETTI[oggetto]
+    R = R or R0
     funz, M, N0, prof_stile, _ = STILI[stile]
     if funz is None:
         est = guscio_nido(H, R * 0.9)
@@ -173,14 +180,19 @@ def costruisci(stile, oggetto, nome="", data="", vuoto=False):
         prof = prof_ogg or prof_stile
         N = max(3, int(round(N0 * (H / 130.0) * (42.0 / R))))
         est = guscio_anelli(funz, M, N, H, R, prof)
-    # cavità: per ogni fetta di 1 mm, la sezione esterna rientrata della parete
-    fette = []
-    for z in np.arange(fondo, H, 1.0):
-        sez = est.slice(min(z + 0.5, H - 0.01)).offset(-parete, JoinType.Miter)
-        fette.append(Manifold.extrude(sez, 10.0 if z + 1.0 >= H else 1.01).translate([0, 0, z]))
-    cav = Manifold.batch_boolean(fette, OpType.Add)
+    if funz is None:
+        # nido d'ape: dentro è un cilindro liscio (le tessere sono solo fuori)
+        r_in = R * 0.9 - max(1.2, parete - 0.6)   # tra le tessere resta almeno 1,2 mm, sotto le tessere molto di più
+        cav = Manifold.cylinder(H - fondo + 10, r_in, r_in, 72).translate([0, 0, fondo])
+    else:
+        # cavità: per ogni fetta di 1 mm, la sezione esterna rientrata della parete
+        fette = []
+        for z in np.arange(fondo, H, 1.0):
+            sez = est.slice(min(z + 0.5, H - 0.01)).offset(-parete, JoinType.Miter)
+            fette.append(Manifold.extrude(sez, 10.0 if z + 1.0 >= H else 1.01).translate([0, 0, z]))
+        cav = Manifold.batch_boolean(fette, OpType.Add)
 
-    if oggetto == "mini" and (nome or data):
+    if oggetto in ("mini", "fioriera_mini") and (nome or data):
         est, cav, inc_testo = pannello_nome(est, cav, H, parete, nome, data)
         if vuoto:   # solo il pannello, senza scritta (per le anteprime del sito)
             inc_testo = Manifold()
@@ -198,6 +210,26 @@ def costruisci(stile, oggetto, nome="", data="", vuoto=False):
     if len(pezzi) > 1:
         v = max(pezzi, key=lambda p: p.volume())
     return v
+
+def entra_vasetto(v, oggetto):
+    """il vasetto del vivaio (tronco di cono) sta tutto nel vuoto interno?"""
+    dt, db, h = VASETTI[oggetto]; fondo = OGGETTI[oggetto][3]
+    for z in np.arange(fondo + 0.3, fondo + h, 1.0):
+        r = db / 2 + (dt - db) / 2 * (z - fondo) / h + GIOCO_VASETTO
+        if (CrossSection.circle(r, 72) ^ v.slice(z)).area() > 0.3:
+            return False
+    return True
+
+def costruisci_adatto(stile, oggetto, nome="", data="", vuoto=False):
+    """per i coprivasi allarga il raggio finché il vasetto entra"""
+    if oggetto not in VASETTI:
+        return costruisci(stile, oggetto, nome, data, vuoto)
+    R = OGGETTI[oggetto][1] * (0.9 if stile != "nido" else 0.95)
+    while True:
+        v = costruisci(stile, oggetto, nome, data, vuoto, R)
+        if entra_vasetto(v, oggetto):
+            return v
+        R += 1.0
 
 def pannello_nome(est, cav, H, parete, nome, data):
     """pannello a rombo incassato sul fianco +X con nome e data incisi (come sul vaso a cuore)"""
@@ -253,7 +285,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     for ogg in a.oggetti.split(","):
         for st in a.stili.split(","):
-            v = costruisci(st, ogg, a.nome, a.data, a.vuoto)
+            v = costruisci_adatto(st, ogg, a.nome, a.data, a.vuoto)
             nf = f"{ogg}_vuoto_{st}" if a.vuoto else f"{ogg}_{st}"
             ok = salva(nf, v); bb = v.bounding_box()
             print(f"{nf:26s} {bb[3]-bb[0]:.0f} x {bb[4]-bb[1]:.0f} x {bb[5]-bb[2]:.0f} mm | {v.volume()*1.24/1000:.0f} g PLA | chiuso {ok}", flush=True)
