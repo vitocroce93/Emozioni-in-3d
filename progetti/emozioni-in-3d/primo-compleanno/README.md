@@ -14,6 +14,33 @@ Cinque idee, tutte disegnate da noi. Il carattere delle scritte è **Fredoka** (
 
 I file sono in `stampa/` (`torta.3mf`, `cubo.3mf`, `orsetto.3mf`, `calamita.3mf`, `vasetto_origami.3mf`, `vasetto_nido.3mf`). Nei 3MF i pezzi sono già girati nel verso di stampa, uno accanto all'altro. Ogni colore è una parte a sé: in Bambu Studio basta associare la parte al filamento giusto.
 
+## Versione a incastro (un colore per pezzo)
+
+Per la tortina e il cubetto c'è anche la versione a pezzi (`genera_pezzi.py`): ogni pezzo è di un solo colore. Così si stampa la serie **un colore alla volta**, senza cambi dell'AMS e senza spreco, poi si monta a pressione (con una goccia di colla se serve).
+
+![Tortina a pezzi](rendering/torta_pezzi_stampa.jpg)
+![Cubetto a pezzi](rendering/cubo_pezzi_stampa.jpg)
+
+| Pezzo | Colore | Come va |
+|---|---|---|
+| Tortina: base | rosa | ha le sedi della glassa e del nome, profonde 1,2 mm |
+| Tortina: glassa | bianco | si stampa capovolta (fascia sul piatto) e si fa scendere dall'alto: le gocce entrano nelle loro sedi |
+| Tortina: nome | bianco | targhetta curva a forma di scritta, si stampa in piedi e si preme nella sede |
+| Tortina: coperchio | bianco | ha 10 perni e una fessura |
+| Tortina: ciuffi di panna (×10) | rosa | hanno un foro sotto e si infilano sui perni |
+| Tortina: candelina "1" | lilla | si stampa piatta e il tenone va nella fessura |
+| Cubetto: scheletro e coperchio | bianco | sulle facce e sul coperchio ci sono le sedi a forma di disegno |
+| Cubetto: M, cuore, nome | rosa | si stampano piatti e si premono nelle sedi |
+| Cubetto: stella, cuoricino | lilla | come sopra |
+| Cubetto: 1 | giallo | come sopra |
+
+Il gioco degli intarsi è 0,12 mm per lato (`INC` in `genera_pezzi.py`). Se entrano troppo duri o troppo lenti, si cambia lì e si rigenera.
+
+```bash
+python3 genera_pezzi.py --nome "Martina"              # stampa/<oggetto>_<colore>.3mf, per una bomboniera
+python3 genera_pezzi.py --nome "Martina" --copie 20   # tutti i pezzi per 20 bomboniere
+```
+
 ## Come si chiudono
 
 - **Tortina, cubetto, orsetto**: sul bordo della base sale un collarino di 3 mm. Sotto il coperchio c'è una scanalatura con 0,25 mm di gioco per lato, quindi il coperchio si appoggia e resta fermo. Se è troppo duro o troppo lento, cambia `GIOCO` in `genera.py`.

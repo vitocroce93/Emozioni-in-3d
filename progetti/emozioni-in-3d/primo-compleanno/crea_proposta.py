@@ -9,8 +9,8 @@ R = os.path.join(QUI, "rendering")
 INK, SOFT, BG, CARD = (92, 54, 66), (140, 104, 114), (250, 238, 240), (255, 255, 255)
 
 PROPOSTE = [
-    ("torta.jpg", "1 · Tortina portaconfetti", "Ø 6 cm · si apre dal coperchio con la candelina"),
-    ("cubo.jpg", "2 · Cubetto dei giochi", "4,6 cm · “M”, “1”, cuore e stella sulle facce"),
+    ("torta_pezzi.jpg", "1 · Tortina portaconfetti", "Ø 6 cm · si apre dal coperchio con la candelina"),
+    ("cubo_pezzi.jpg", "2 · Cubetto dei giochi", "4,6 cm · “M”, “1”, cuore e stella sulle facce"),
     ("orsetto.jpg", "3 · Orsetto portaconfetti", "8 cm · la testa si apre, tiene il palloncino “1”"),
     ("calamita.jpg", "4 · Palloncino calamita", "4,6 × 7 cm · da attaccare al frigo"),
     (("vasetto_origami.jpg", "vasetto_nido.jpg"), "5 · Mini vasetto con piantina grassa", "7–8 cm · due forme a scelta, nome e scritta incisi"),
