@@ -3,8 +3,8 @@
 Lampada «QUICKLY»: la lampada È la scritta, lunga 25 cm (quasi tutto il piatto della P2S).
 
 Pezzi (nessun supporto):
-  guscio    nero. Ha la stessa sagoma della scritta, con un bordo nero attorno (le lettere si uniscono
-            in un pezzo solo). Il frontale ha i buchi esattamente a forma di lettera; dietro è vuoto
+  guscio    nero. Un blocco unico quasi rettangolare che sui bordi segue il profilo della scritta.
+            Il frontale ha i buchi esattamente a forma di lettera; dietro è vuoto
             per i LED. Si stampa col frontale sul piatto.
   lettere   arancioni, sottili (1,2 mm) perché lascino passare la luce. Entrano nei buchi del
             frontale e restano a filo; dietro hanno un bordino che le ferma. Si stampano col
@@ -33,7 +33,8 @@ PROF = 26.0        # profondità totale del guscio (frontale compreso)
 LETT, FLANGIA, FL_LARGA = 1.2, 0.8, 1.2   # lettera arancione: spessore, bordino dietro e quanto sporge
 GIOCO = 0.15       # gioco lettera / buco, per lato
 RETRO, LABBRO = 2.0, 4.0
-GRASSETTO = 0.8    # il carattere è un po' più sottile del logo: lo ingrosso di poco
+GRASSETTO = 0.8
+CHIUSURA = 14.0   # quanto "riempio" tra le lettere    # il carattere è un po' più sottile del logo: lo ingrosso di poco
 
 def main():
     ap = argparse.ArgumentParser()
@@ -48,6 +49,17 @@ def main():
     sopra = lambda y: CrossSection.square([1000, 1000]).translate([-500, y])
     lett = lett ^ sopra(base - 1.5)
     sag = lett.offset(BORDO, R) ^ sopra(base - BORDO)
+    # sagoma piena: un rettangolo dal centro della prima lettera al centro dell'ultima, alto quanto la
+    # scritta col bordo; alle due estremità segue il profilo della Q e della Y. Dentro: un unico vano per i LED
+    comp = sorted(lett.decompose(), key=lambda c: c.bounds()[0])
+    bq, by_, bt = comp[0].bounds(), comp[-1].bounds(), lett.bounds()
+    fascia = CrossSection.square([(by_[0] + by_[2]) / 2 - (bq[0] + bq[2]) / 2, bt[3] + BORDO - (base - BORDO)]) \
+        .translate([(bq[0] + bq[2]) / 2, base - BORDO])
+    # la Y la riempio fino al suo contorno esterno (niente tacca tra i bracci)
+    sag = (sag + fascia + comp[-1].hull().offset(BORDO, R)).offset(3, R).offset(-3, R) ^ sopra(base - BORDO)
+    # sopra dritto: all'altezza delle lettere piatte (Q e C, tonde, salgono di qualche decimo in più)
+    cima = sorted(c.bounds()[3] for c in comp)[len(comp) // 2] + BORDO
+    sag = sag - CrossSection.square([1000, 100]).translate([-500, cima])
     b = sag.bounds(); centro = [-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2]
     # la faccia a vista è quella sul piatto (z=0): vista da lì la scritta deve leggersi dritta
     lett = lett.translate(centro).mirror([0, 1]); sag = sag.translate(centro).mirror([0, 1])
