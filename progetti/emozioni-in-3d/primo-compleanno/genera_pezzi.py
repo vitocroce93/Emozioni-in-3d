@@ -19,7 +19,7 @@ import argparse, json, os
 import numpy as np
 from manifold3d import Manifold, CrossSection, OpType
 from genera import (QUI, FONT, R_, COLORI, testo_2d, cerchio, scatola, prisma_frontale, cuore, stella, logo_sotto,
-                    quadrato_tondo, collarino_e_scanalatura, unico, salva_stl, scrivi_3mf)
+                    quadrato_tondo, collarino_e_scanalatura, unico, salva_stl, scrivi_3mf, cima_cifra)
 
 INC = 0.12        # gioco per lato degli intarsi (a pressione)
 PIENO = 1.2       # quanto entra un intarsio nella sua sede
@@ -38,7 +38,7 @@ def bolla(cs, bordo=1.6):
     return cs.offset(bordo, R_)
 
 # ------------------------------------------------------------------ tortina a pezzi
-def torta_pezzi(nome):
+def torta_pezzi(nome, numero="1", iniziale=None):
     R, H, parete, fondo = 30.0, 30.0, 2.8, 1.6
     corpo = Manifold.cylinder(H, R, R, 128)
     vuoto = Manifold.cylinder(H, R - parete, R - parete, 128).translate([0, 0, fondo])
@@ -86,14 +86,15 @@ def torta_pezzi(nome):
     ciuffo = ciuffo - Manifold.cylinder(2.7, 1.25, 1.25, 24).translate([0, 0, -0.01])
 
     # candelina: "1" + stoppino + fiamma, piatta, con un tenone sotto
-    uno = testo_2d("1", FONT, 30.0, 17.0)
+    uno = testo_2d(numero, FONT, 30.0, 17.0)
     b = uno.bounds(); uno = uno.translate([0, -b[1]]); h1 = b[3] - b[1]
-    xs = (b[0] + b[2]) / 2 + 1.4
+    xs = cima_cifra(uno, h1)                               # stoppino sul punto più alto della cifra
     fiamma = CrossSection.batch_hull([cerchio(2.6, (xs, h1 + 3.4)), cerchio(0.5, (xs, h1 + 9.0))])
     stoppino = CrossSection.square([1.4, 2.4], True).translate([xs, h1 + 0.6])
-    tenone = CrossSection.square([4.4, 3.4], True).translate([xs, -1.5])
+    xt = cima_cifra(uno, h1, in_basso=True)
+    tenone = CrossSection.square([4.4, 3.4], True).translate([xt, -1.5])
     piatta = CrossSection.batch_boolean([uno, fiamma, stoppino, tenone], OpType.Add)
-    cand_m = Manifold.extrude(piatta, 3.5).rotate([90, 0, 0]).translate([-xs, 1.75, T])   # montata: tenone nella fessura
+    cand_m = Manifold.extrude(piatta, 3.5).rotate([90, 0, 0]).translate([-xt, 1.75, T])   # montata: tenone nella fessura
     coperchio = coperchio - fessura
 
     pezzi = [
@@ -107,7 +108,7 @@ def torta_pezzi(nome):
     return pezzi
 
 # ------------------------------------------------------------------ cubetto a pezzi
-def cubo_pezzi(nome):
+def cubo_pezzi(nome, numero="1", iniziale=None):
     S, Hb, Tl, parete, fondo, rs = 46.0, 39.0, 7.0, 2.6, 1.6, 4.0
     sez = quadrato_tondo(S, rs); sez_in = sez.offset(-parete, R_)
     corpo = Manifold.extrude(sez, Hb) - Manifold.extrude(sez_in, Hb).translate([0, 0, fondo])
@@ -116,10 +117,11 @@ def cubo_pezzi(nome):
     zc = Hb / 2 + 0.5
     pannello = scatola(-PW / 2, PW / 2, -S / 2 - 1, -S / 2 + inc, zc - PH / 2, zc + PH / 2)
     fondo_sede = -S / 2 + inc + PIENO                       # y del fondo della sede
-    disegni = [("M", "rosa", testo_2d("M", FONT, 26.0, 21.0)),
+    ini = nome.strip()[:1].upper() if iniziale is None else iniziale
+    disegni = [("iniziale", "rosa", testo_2d(ini, FONT, 26.0, 21.0)),
                ("stella", "lilla", stella(13.0)),
                ("cuore", "rosa", cuore(23.0)),
-               ("uno", "giallo", testo_2d("1", FONT, 26.0, 22.0))]
+               ("numero", "giallo", testo_2d(numero, FONT, 26.0, 22.0))]
     pezzi, base = [], corpo
     for k, (n, c, cs) in enumerate(disegni):
         rot = -90.0 * k
@@ -158,8 +160,8 @@ def disponi(pezzi, lato=240.0, gap=6.0):
         x += w + gap; riga = max(riga, d)
     return out
 
-def genera(ogg, nome, copie, cartella):
-    pezzi = OGGETTI[ogg](nome)
+def genera(ogg, nome, copie, cartella, numero="1", iniziale=None):
+    pezzi = OGGETTI[ogg](nome, numero, iniziale)
     os.makedirs(os.path.join(cartella, "parti"), exist_ok=True); os.makedirs(os.path.join(cartella, "stampa"), exist_ok=True)
     rapporto, scena, piatto = {}, [], []
     # controlli: i pezzi montati non si compenetrano, ogni pezzo da stampare è uno solo e poggia sul piatto
@@ -204,9 +206,11 @@ if __name__ == "__main__":
     ap.add_argument("--nome", default="Martina")
     ap.add_argument("--oggetti", default=",".join(OGGETTI))
     ap.add_argument("--copie", type=int, default=1)
+    ap.add_argument("--numero", default="1", help="l'età: 1, 2, 3...")
+    ap.add_argument("--iniziale", default=None)
     ap.add_argument("--cartella", default=QUI)
     a = ap.parse_args()
     for o in a.oggetti.split(","):
         print(o)
-        for k, v in genera(o, a.nome, a.copie, a.cartella).items():
+        for k, v in genera(o, a.nome, a.copie, a.cartella, a.numero, a.iniziale).items():
             print("  ", k, v)

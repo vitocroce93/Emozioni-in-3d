@@ -10,11 +10,12 @@ VISTA = argv[3] if len(argv) > 3 else "tre_quarti"
 ROTZ = float(argv[4]) if len(argv) > 4 else -25.0
 ZOOM = float(argv[5]) if len(argv) > 5 else 1.0
 LARG = int(argv[6]) if len(argv) > 6 else 1200
+ANCORE = argv[7] if len(argv) > 7 else ""      # json {nome: {"punti": [[x,y,z] in mm]}}: li proietta e scrive OUT.json
 S = 0.01                                     # 1 mm = 0,01 unità
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = CAMP
 sc.cycles.use_denoising = False
-sc.render.resolution_x, sc.render.resolution_y = LARG, 1000
+sc.render.resolution_x, sc.render.resolution_y = LARG, int(os.environ.get("ALTEZZA", 1000))
 sc.view_settings.view_transform = "Filmic"; sc.view_settings.look = "Medium High Contrast"; sc.view_settings.exposure = -0.5
 
 def rgb(h):
@@ -74,8 +75,17 @@ sole = bpy.data.lights.new("sole", "SUN"); sole.energy = 2.6; sole.angle = math.
 so = bpy.data.objects.new("sole", sole); bpy.context.collection.objects.link(so); so.rotation_euler = (math.radians(50), 0, math.radians(-55))
 luce("k", (-1.6, -1.4, 1.5), 60, 0.6); luce("f", (1.6, -1.6, 0.5), 30, 1.6); luce("r", (0.5, 1.5, 1.8), 80, 0.8)
 c = bpy.data.cameras.new("c"); c.lens = 70; cam = bpy.data.objects.new("c", c); bpy.context.collection.objects.link(cam)
-dirz = {"fronte": Vector((0.0, -1.0, 0.18)), "tre_quarti": Vector((0.45, -1.0, 0.42)), "alto": Vector((0.2, -0.8, 1.2))}[VISTA].normalized()
+dirz = {"fronte": Vector((0.0, -1.0, 0.18)), "tre_quarti": Vector((0.45, -1.0, 0.42)), "alto": Vector((0.2, -0.8, 1.2)), "tre_quarti_alto": Vector((0.5, -1.0, 0.85))}[VISTA].normalized()
 dist = dim * 2.45 / ZOOM
 cam.location = centro + dirz * dist
 cam.rotation_euler = (centro - cam.location).to_track_quat("-Z", "Y").to_euler(); sc.camera = cam
+if ANCORE:
+    from bpy_extras.object_utils import world_to_camera_view
+    bpy.context.view_layer.update()
+    mw = gruppi[0].matrix_world
+    out = {}
+    for k, v in json.load(open(ANCORE)).items():
+        out[k] = {kk: [[round(c.x, 4), round(1 - c.y, 4)] for c in (world_to_camera_view(sc, cam, mw @ Vector(p)) for p in pts)]
+                  for kk, pts in v.items() if isinstance(pts, list)}
+    json.dump(out, open(os.path.splitext(OUT)[0] + ".json", "w"))
 sc.render.filepath = OUT; bpy.ops.render.render(write_still=True)

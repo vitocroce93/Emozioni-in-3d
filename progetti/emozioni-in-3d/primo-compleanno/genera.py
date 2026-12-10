@@ -30,6 +30,18 @@ GIOCO = 0.25          # gioco tra collarino e scanalatura del coperchio, per lat
 FUORI = 0.8           # quanto sporgono scritte e decorazioni
 
 # ------------------------------------------------------------------ utilità
+def scritta_2d(s, larg, alt):
+    """come testo_2d, ma con la scritta vuota restituisce una forma vuota (anteprime del sito senza nome)"""
+    return testo_2d(s, FONT, larg, alt) if s.strip() else CrossSection()
+
+def cima_cifra(cs, h, in_basso=False):
+    """x del centro del tratto più grande in cima (o in fondo) a una cifra appoggiata a y=0:
+    in cima va lo stoppino con la fiamma, in fondo il tenone (nel "4" sono in punti diversi)"""
+    fascia = CrossSection.square([200.0, 1.2]).translate([-100.0, 0.0 if in_basso else h - 1.2])
+    pezzi = (cs ^ fascia).decompose()
+    b = max(pezzi, key=lambda q: q.area()).bounds()
+    return (b[0] + b[2]) / 2
+
 def cerchio(r, c=(0, 0)):
     return CrossSection.circle(r).translate(c)
 
@@ -41,6 +53,8 @@ def scatola(x0, x1, y0, y1, z0, z1):
 
 def prisma_frontale(cs, L=200.0):
     """forma 2D disegnata sul piano XZ (x a destra, y del disegno = altezza z), allungata lungo Y"""
+    if cs.is_empty():
+        return Manifold()
     return Manifold.extrude(cs, L).rotate([90, 0, 0]).translate([0, L / 2, 0])
 
 def cuore(larg):
@@ -76,7 +90,7 @@ def unico(m):
     return max(p, key=lambda q: q.volume()) if p else m
 
 # ------------------------------------------------------------------ 1. tortina
-def torta(nome):
+def torta(nome, numero="1"):
     R, H, parete, fondo = 30.0, 30.0, 2.0, 1.6
     corpo = Manifold.cylinder(H, R, R, 128)
     vuoto = Manifold.cylinder(H, R - parete, R - parete, 128).translate([0, 0, fondo])
@@ -97,7 +111,7 @@ def torta(nome):
         g = prisma_frontale(goccia) ^ guscio ^ scatola(-60, 60, -60, 0, 0, H)
         glassa.append(g.rotate([0, 0, ang + 90.0]))
     glassa = Manifold.batch_boolean(glassa, OpType.Add)
-    testo = testo_2d(nome, FONT, 38.0, 9.5).translate([0, 10.0])
+    testo = scritta_2d(nome, 38.0, 9.5).translate([0, 10.0])
     scritta = prisma_frontale(testo) ^ guscio ^ scatola(-60, 60, -60, 0, 0, H)
     glassa = glassa - scritta
 
@@ -116,14 +130,14 @@ def torta(nome):
                                       Manifold.sphere(0.6, 16).translate([c[0], c[1], T + 5.6])])
         ciuffi.append(ciuffo)
     ciuffi = Manifold.batch_boolean(ciuffi, OpType.Add)
-    # candelina "1" con piattino e fiammella
-    uno = testo_2d("1", FONT, 30.0, 17.0)
+    # candelina a forma di numero (l'età) con piattino e fiammella
+    uno = testo_2d(numero, FONT, 30.0, 17.0)
     b = uno.bounds()
     uno = uno.translate([0, -b[1]])                                 # appoggiato a y=0
-    candela = (Manifold.extrude(uno, 4.0).rotate([90, 0, 0]).translate([0, 2.0, T + 1.6])
+    candela = (Manifold.extrude(uno, 4.0).rotate([90, 0, 0]).translate([0, 2.0, T + 1.3])   # entra 0,3 mm nel piattino
                + Manifold.cylinder(1.8, 5.5, 5.0, 64).translate([0, 0, T - 0.2]))
-    cima = T + 1.6 + (b[3] - b[1])
-    x_stelo = (b[0] + b[2]) / 2 + 1.4                                # lo stelo del font sta un po' a destra
+    cima = T + 1.3 + (b[3] - b[1])
+    x_stelo = cima_cifra(uno, (b[3] - b[1]))                               # stoppino sul punto più alto della cifra
     fiamma_2d = CrossSection.batch_hull([cerchio(2.6, (0, 2.6)), cerchio(0.5, (0, 8.2))])
     fiamma = Manifold.extrude(fiamma_2d, 3.0).rotate([90, 0, 0]).translate([x_stelo, 1.5, cima - 0.8])
     stoppino = Manifold.cylinder(1.4, 0.6, 0.6, 16).translate([x_stelo, 0, cima - 0.3])
@@ -136,7 +150,7 @@ def torta(nome):
     }
 
 # ------------------------------------------------------------------ 2. cubetto
-def cubo(nome):
+def cubo(nome, numero="1", iniziale=None):
     S, Hb, Tl, parete, fondo, rs = 46.0, 39.0, 7.0, 2.0, 1.6, 4.0
     sez = quadrato_tondo(S, rs)
     sez_in = sez.offset(-parete, R_)
@@ -148,10 +162,11 @@ def cubo(nome):
     zc = Hb / 2 + 0.5
     pannello = scatola(-PW / 2, PW / 2, -S / 2 - 1, -S / 2 + inc, zc - PH / 2, zc + PH / 2)
     lastra = scatola(-PW / 2, PW / 2, -S / 2 - FUORI, -S / 2 + inc + 0.01, zc - PH / 2, zc + PH / 2)
-    disegni = [("M", "rosa", testo_2d("M", FONT, 26.0, 21.0)),
+    ini = nome.strip()[:1].upper() if iniziale is None else iniziale
+    disegni = [("iniziale", "rosa", scritta_2d(ini, 26.0, 21.0)),
                ("stella", "lilla", stella(13.0)),
                ("cuore", "rosa", cuore(23.0)),
-               ("uno", "giallo", testo_2d("1", FONT, 26.0, 22.0))]
+               ("numero", "giallo", testo_2d(numero, FONT, 26.0, 22.0))]
     base = corpo - vuoto
     rilievi = []
     for k, (n, c, cs) in enumerate(disegni):
@@ -162,8 +177,8 @@ def cubo(nome):
 
     # coperchio: bordi in alto smussati, scanalatura sotto, nome sopra
     coperchio = Manifold.batch_hull([Manifold.extrude(sez, Tl - 1.2), Manifold.extrude(sez.offset(-1.2, R_), Tl)]) - scan
-    testo = testo_2d(nome, FONT, 38.0, 11.0)
-    scritta = Manifold.extrude(testo, FUORI).translate([0, 0, Tl])
+    testo = scritta_2d(nome, 38.0, 11.0)
+    scritta = Manifold.extrude(testo, FUORI).translate([0, 0, Tl]) if not testo.is_empty() else Manifold()
     cuoricino = Manifold.extrude(cuore(7.0).translate([0, -12.5]), FUORI).translate([0, 0, Tl])
     return {
         "base": [("cubo", "bianco", unico(base))] + [(n, c, m) for n, c, m in rilievi],
@@ -172,7 +187,7 @@ def cubo(nome):
     }
 
 # ------------------------------------------------------------------ 3. orsetto
-def orsetto(nome, scala=1.1):
+def orsetto(nome, numero="1", scala=1.1):
     s = scala
     # corpo seduto: ellissoide tagliato sotto (piano) e sopra (collo)
     RX, RY, RZ, ZC, ZN, parete, fondo = 23.0, 21.0, 26.0, 22.0, 40.0, 2.0, 1.6
@@ -200,7 +215,7 @@ def orsetto(nome, scala=1.1):
     davanti = scatola(-60, 60, -60, 0, 0, ZN)
     ingombri = Manifold.batch_boolean(zampe + gambe, OpType.Add)
     bavaglino = (prisma_frontale(sagoma) ^ (fuori1 - pancia) ^ davanti) - ingombri
-    testo = testo_2d(nome, FONT, 21.0, 6.5).translate([0, 24.0])
+    testo = scritta_2d(nome, 21.0, 6.5).translate([0, 24.0])
     scritta = (prisma_frontale(testo) ^ (fuori2 - fuori1) ^ davanti) - ingombri
 
     # testa = coperchio: sfera tagliata sotto, orecchie, muso, occhi e naso
@@ -223,8 +238,8 @@ def orsetto(nome, scala=1.1):
     }
     teste = {k: (c, m - scan) for k, (c, m) in teste.items()}
 
-    # palloncino "1": stampato in piano, poi si infila nella zampa
-    uno = testo_2d("1", FONT, 30.0, 26.0)
+    # palloncino a forma di numero: stampato in piano, poi si infila nella zampa
+    uno = testo_2d(numero, FONT, 30.0, 26.0)
     gonfio = uno.offset(2.6, R_)
     b = gonfio.bounds()
     nodo = CrossSection([np.array([[-2.6, 0.0], [2.6, 0.0], [0.0, 3.4]])]).offset(0.6, R_).translate([0, b[1] - 2.6])
@@ -252,7 +267,7 @@ def orsetto(nome, scala=1.1):
     return out
 
 # ------------------------------------------------------------------ 4. calamita
-def calamita(nome, data=""):
+def calamita(nome, data="", numero="1"):
     RX, RY, T = 23.0, 26.0, 3.2
     pall = CrossSection.circle(1.0).scale([RX, RY]).translate([0, 0])
     nodo = CrossSection([np.array([[-3.2, 0.0], [3.2, 0.0], [0.0, 4.2]])]).offset(0.8, R_).translate([0, -RY - 3.4])
@@ -266,8 +281,8 @@ def calamita(nome, data=""):
     lastra = Manifold.extrude(sagoma, T)
     magnete = Manifold.cylinder(2.2, 5.15, 5.15, 64).translate([0, 2.0, -0.01])
     lastra = lastra - magnete
-    uno = testo_2d("1", FONT, 26.0, 23.0).translate([0, 9.0])
-    nome_cs = testo_2d(nome, FONT, 34.0, 8.0).translate([0, -8.5])
+    uno = testo_2d(numero, FONT, 26.0, 23.0).translate([0, 9.0])
+    nome_cs = scritta_2d(nome, 34.0, 8.0).translate([0, -8.5])
     scritte = [uno, nome_cs]
     if data:
         scritte.append(testo_2d(data, FONT, 26.0, 4.0).translate([0, -17.0]))
@@ -297,9 +312,16 @@ def disposti(m, ruote, piede, va_in):
     b = p.bounding_box(); c = np.array([(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2])
     return m.translate((np.array(va_in) - c).tolist())
 
-def genera(ogg, nome, data, cartella):
+def genera(ogg, nome, data, cartella, numero="1", iniziale=None):
     fn = OGGETTI[ogg]
-    pezzi = fn(nome, data) if ogg == "calamita" else fn(nome)
+    if ogg == "calamita":
+        pezzi = fn(nome, data, numero)
+    elif ogg == "cubo":
+        pezzi = fn(nome, numero, iniziale)
+    else:
+        pezzi = fn(nome, numero)
+    # le parti vuote (per esempio il nome lasciato in bianco) si tolgono
+    pezzi = {k: ([p for p in v if p[2].volume() > 0.001] if isinstance(v, list) else v) for k, v in pezzi.items()}
     monta = pezzi.pop("monta", {})
     os.makedirs(os.path.join(cartella, "parti"), exist_ok=True); os.makedirs(os.path.join(cartella, "stampa"), exist_ok=True)
     scena, rapporto, x = [], {}, 0.0
@@ -342,8 +364,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--nome", default="Martina")
     ap.add_argument("--data", default="")
+    ap.add_argument("--numero", default="1", help="l'età: 1, 2, 3...")
+    ap.add_argument("--iniziale", default=None, help="lettera sulla faccia del cubetto (di solito l'iniziale del nome)")
     ap.add_argument("--oggetti", default=",".join(OGGETTI))
     ap.add_argument("--cartella", default=QUI)
     a = ap.parse_args()
     for o in a.oggetti.split(","):
-        print(o, json.dumps(genera(o, a.nome, a.data, a.cartella)))
+        print(o, json.dumps(genera(o, a.nome, a.data, a.cartella, a.numero, a.iniziale)))

@@ -63,4 +63,23 @@ blender -b -P render.py -- rendering/torta.png parti/torta_scena.json 96 tre_qua
 python3 crea_proposta.py "Martina"
 ```
 
+## Altre età e versione bimbo
+
+Tutti e due gli script accettano `--numero` (età da 1 a 5) e `--iniziale` (la lettera sul cubetto, di base la prima lettera del nome):
+
+```bash
+python3 genera.py --nome "Leo" --numero 3
+python3 genera_pezzi.py --nome "Tommaso" --numero 2 --iniziale T
+```
+
+Per il bimbo cambiano solo i filamenti: azzurro al posto del rosa e verde menta al posto del lilla. Il modello è lo stesso.
+
+## Sezione «Compleanno» del sito
+
+`sito_compleanno.py` prepara le immagini per il configuratore del sito: 4 modelli × età 1–5 × bimba/bimbo, senza nome. Il nome lo scrive la pagina sopra la foto, con lo stesso font della stampa. Le posizioni per la scritta finiscono in `ancore.json`.
+
+```bash
+python3 sito_compleanno.py --campioni 64 --paralleli 4   # → ../bomboniere-comunione-cresima/sito/img/compleanno/
+```
+
 I pezzi non sono ancora stati provati in stampa: conviene farne uno di prova per ogni modello prima della serie.
