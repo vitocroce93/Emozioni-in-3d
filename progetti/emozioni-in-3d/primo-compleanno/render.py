@@ -11,6 +11,7 @@ ROTZ = float(argv[4]) if len(argv) > 4 else -25.0
 ZOOM = float(argv[5]) if len(argv) > 5 else 1.0
 LARG = int(argv[6]) if len(argv) > 6 else 1200
 ANCORE = argv[7] if len(argv) > 7 else ""      # json {nome: {"punti": [[x,y,z] in mm]}}: li proietta e scrive OUT.json
+ACCESO = [c.upper() for c in os.environ.get("ACCESO", "").split(",") if c]   # es. ACCESO="#F07A1E": luce spenta, quelle parti brillano
 S = 0.01                                     # 1 mm = 0,01 unità
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = CAMP
@@ -39,6 +40,10 @@ for f in SCENE:
         o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
         o.data.use_auto_smooth = True; o.data.auto_smooth_angle = math.radians(32)
         o.data.materials.append(mat(p["colore"], 0.55 if p["colore"].upper() == "#2A2426" else 0.42))
+        if p["colore"].upper() in ACCESO:            # parti che fanno luce (lampade)
+            b = o.data.materials[-1].node_tree.nodes["Principled BSDF"]
+            b.inputs["Emission Color" if "Emission Color" in b.inputs else "Emission"].default_value = rgb(p["colore"])
+            b.inputs["Emission Strength"].default_value = 6.0
         o.parent = vuoto
     vuoto.scale = (S, S, S); vuoto.rotation_euler = (0, 0, math.radians(ROTZ))
     gruppi.append(vuoto)
@@ -88,4 +93,9 @@ if ANCORE:
         out[k] = {kk: [[round(c.x, 4), round(1 - c.y, 4)] for c in (world_to_camera_view(sc, cam, mw @ Vector(p)) for p in pts)]
                   for kk, pts in v.items() if isinstance(pts, list)}
     json.dump(out, open(os.path.splitext(OUT)[0] + ".json", "w"))
+if ACCESO:
+    w.node_tree.nodes["Background"].inputs[0].default_value = rgb("#120E16"); w.node_tree.nodes["Background"].inputs[1].default_value = 0.4
+    for ob in bpy.data.objects:
+        if ob.type == "LIGHT":
+            ob.data.energy *= 0.04
 sc.render.filepath = OUT; bpy.ops.render.render(write_still=True)

@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""
+Lampada «QUICKLY»: la lampada È la scritta, lunga 25 cm (quasi tutto il piatto della P2S).
+
+Pezzi (nessun supporto):
+  guscio    nero. Ha la stessa sagoma della scritta, con un bordo nero attorno (le lettere si uniscono
+            in un pezzo solo). Il frontale ha i buchi esattamente a forma di lettera; dietro è vuoto
+            per i LED. Si stampa col frontale sul piatto.
+  lettere   arancioni, sottili (1,2 mm) perché lascino passare la luce. Entrano nei buchi del
+            frontale e restano a filo; dietro hanno un bordino che le ferma. Si stampano col
+            frontale sul piatto, un colore solo.
+  retro     nero, chiude il guscio. Ha il foro per il cavo USB e 2 asole per appenderla.
+Dentro: un filo LED a micro-led (filo di rame, USB), che passa ovunque e fa una luce uniforme.
+
+Uso: python3 genera_lampada.py [--testo QUICKLY] [--lungo 250]
+"""
+import argparse, json, os, sys
+from manifold3d import Manifold, CrossSection, JoinType, OpType, set_circular_segments
+QUI = os.path.dirname(os.path.abspath(__file__))
+COMP = os.path.join(QUI, "..", "..", "emozioni-in-3d", "primo-compleanno")
+sys.path.insert(0, COMP)
+from genera import testo_2d, scrivi_3mf, COLORI, salva_stl   # noqa: E402
+set_circular_segments(64)
+R = JoinType.Round
+FONT = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
+COLORI.update({"arancione": "#F07A1E", "nero": "#1C1C1C"})
+
+BORDO = 5.0        # bordo nero attorno alle lettere (unisce le lettere tra loro)
+PARETE = 2.0       # pareti del guscio
+FRONTALE = 2.0     # spessore del frontale nero
+PROF = 26.0        # profondità totale del guscio (frontale compreso)
+LETT, FLANGIA, FL_LARGA = 1.2, 0.8, 1.2   # lettera arancione: spessore, bordino dietro e quanto sporge
+GIOCO = 0.15       # gioco lettera / buco, per lato
+RETRO, LABBRO = 2.0, 4.0
+GRASSETTO = 0.8    # il carattere è un po' più sottile del logo: lo ingrosso di poco
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--testo", default="QUICKLY"); ap.add_argument("--lungo", type=float, default=250.0)
+    a = ap.parse_args()
+    alt = 70.0
+    lett = testo_2d(a.testo, FONT, a.lungo - 2 * (BORDO + GRASSETTO), alt).offset(GRASSETTO, R)
+    # base: il fondo della maggior parte delle lettere. La coda della Q scende molto sotto:
+    # la accorcio (come nel logo) e taglio dritto il bordo nero, così la lampada sta in piedi
+    fondi = sorted(c.bounds()[1] for c in lett.decompose())
+    base = fondi[len(fondi) // 2]
+    sopra = lambda y: CrossSection.square([1000, 1000]).translate([-500, y])
+    lett = lett ^ sopra(base - 1.5)
+    sag = lett.offset(BORDO, R) ^ sopra(base - BORDO)
+    b = sag.bounds(); centro = [-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2]
+    # la faccia a vista è quella sul piatto (z=0): vista da lì la scritta deve leggersi dritta
+    lett = lett.translate(centro).mirror([0, 1]); sag = sag.translate(centro).mirror([0, 1])
+    vuoto = sag.offset(-PARETE, R)
+    sb = sag.bounds()
+    print("lampada mm: %.1f × %.1f × %.0f" % (sb[2] - sb[0], sb[3] - sb[1], PROF + RETRO),
+          "| pezzi della sagoma:", len(sag.decompose()), "| vano interno in pezzi:", len(vuoto.decompose()))
+
+    # --- guscio (sdraiato, frontale a z=0 in basso = sul piatto)
+    guscio = Manifold.extrude(sag, PROF) - Manifold.extrude(vuoto, PROF).translate([0, 0, FRONTALE])
+    guscio = guscio - Manifold.extrude(lett.offset(GIOCO, R), FRONTALE + 0.2).translate([0, 0, -0.1])
+    # --- lettere: piastra a forma di lettera + bordino dietro (resta dentro il guscio)
+    lett_p = Manifold.extrude(lett, LETT) + Manifold.extrude(lett.offset(FL_LARGA, R), FLANGIA).translate([0, 0, LETT])
+    # a filo col frontale: la lettera è spessa 1,2, il frontale 2 -> sporge dietro di 0,8 + bordino
+    # --- retro: piastra + labbro che entra nel guscio, foro cavo, 2 asole
+    retro = Manifold.extrude(sag, RETRO)
+    lab = vuoto.offset(-GIOCO, R)
+    retro = retro + Manifold.extrude(lab - lab.offset(-1.6, R), LABBRO).translate([0, 0, RETRO])
+    # asole: dove dentro il vano c'è posto per tutta l'asola (cerco vicino al 20% e all'80% della lunghezza)
+    import numpy as np
+    dentro = vuoto.offset(-1.5, R)
+    for f in (0.2, 0.8):
+        x0 = sb[0] + (sb[2] - sb[0]) * f
+        for dx in np.arange(0, 30, 1.0):
+            trovata = None
+            for x in (x0 + dx, x0 - dx):
+                for y in np.arange(sb[1], sb[3], 1.0):
+                    asola = (CrossSection.circle(4.0).translate([x, y]) + CrossSection.circle(2.0).translate([x, y + 7])).hull()
+                    if (asola - dentro).area() < 1e-6:
+                        trovata = asola; break
+                if trovata: break
+            if trovata: break
+        assert trovata, "nessun posto per l'asola"
+        retro = retro - Manifold.extrude(trovata, RETRO + 1).translate([0, 0, -0.5])
+    # foro per il cavo USB (Ø 7): il primo posto libero partendo dal centro
+    for x in sorted(np.arange(sb[0], sb[2], 1.0), key=abs):
+        foro = next((CrossSection.circle(3.5).translate([x, y]) for y in np.arange(sb[1], sb[3], 1.0)
+                     if (CrossSection.circle(3.5).translate([x, y]) - vuoto.offset(-2.0, R)).area() < 1e-6), None)
+        if foro:
+            break
+    retro = retro - Manifold.extrude(foro, RETRO + 0.2).translate([0, 0, -0.1])
+
+    os.makedirs(os.path.join(QUI, "parti"), exist_ok=True); os.makedirs(os.path.join(QUI, "stampa"), exist_ok=True)
+    for f in os.listdir(os.path.join(QUI, "parti")):
+        os.remove(os.path.join(QUI, "parti", f))
+    # montata: frontale verso -y, in piedi
+    def in_piedi(m):
+        return m.rotate([-90, 0, 0]).translate([0, 0, -sb[1]])
+    lett_mont = lett_p.translate([0, 0, FRONTALE - LETT])        # faccia della lettera a filo del frontale
+    retro_mont = retro.mirror([0, 0, 1]).translate([0, 0, PROF + RETRO])
+    scena = []
+    for nome, m, col in (("guscio", guscio, "nero"), ("lettere", lett_mont, "arancione"), ("retro", retro_mont, "nero")):
+        f = os.path.join(QUI, "parti", nome + ".stl"); salva_stl(in_piedi(m), f); scena.append({"stl": f, "colore": COLORI[col]})
+    json.dump(scena, open(os.path.join(QUI, "parti", "scena.json"), "w"))
+    assert (guscio ^ lett_mont).volume() < 0.05 and (guscio ^ retro_mont).volume() < 0.05 and (lett_mont ^ retro_mont).volume() < 0.05
+
+    c = lambda m: m.translate([-sb[0] + 3, -sb[1] + 3, 0])
+    for f in os.listdir(os.path.join(QUI, "stampa")):
+        os.remove(os.path.join(QUI, "stampa", f))
+    scrivi_3mf(os.path.join(QUI, "stampa", "1_guscio_nero.3mf"), [("guscio", [("guscio", "nero", c(guscio))], (0, 0))])
+    scrivi_3mf(os.path.join(QUI, "stampa", "2_lettere_arancioni.3mf"), [("lettere", [("lettere", "arancione", c(lett_p))], (0, 0))])
+    scrivi_3mf(os.path.join(QUI, "stampa", "3_retro_nero.3mf"), [("retro", [("retro", "nero", c(retro))], (0, 0))])
+    for n, m in (("guscio", guscio), ("lettere", lett_p), ("retro", retro)):
+        print(f"{n}: {m.volume() / 1000:.1f} cm³ (~{m.volume() / 1000 * 1.24:.0f} g pieno)")
+
+if __name__ == "__main__":
+    main()
