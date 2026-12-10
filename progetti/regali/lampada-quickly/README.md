@@ -2,7 +2,9 @@
 
 ![Lampada](anteprime/confronto.png)
 
-È la scritta stessa che si accende: lunga **25 cm** (quasi tutto il piatto della P2S), alta 5 cm e profonda 2,8 cm. Ha il fondo dritto, quindi sta in piedi su una mensola; dietro ha 2 asole per appenderla al muro.
+È la scritta stessa che si accende: lunga **25 cm** (quasi tutto il piatto della P2S), alta 5 cm e profonda 2,8 cm. Ha il fondo dritto, quindi sta in piedi su una mensola; dietro ha 2 asole per appenderla al muro e il marchio **Emozioni in 3D** inciso.
+
+![Retro](anteprime/retro.png)
 
 ## Pezzi (`stampa/`)
 
@@ -10,7 +12,7 @@
 |---|---|---|
 | `1_guscio_nero.3mf` | nero (Matte Carbone) | col frontale sul piatto. Il frontale ha i buchi esattamente a forma di lettera; dietro è vuoto. |
 | `2_lettere_arancioni.3mf` | arancione | col lato a vista sul piatto. Spesse 1,2 mm per far passare la luce, con un bordino dietro che le ferma. |
-| `3_retro_nero.3mf` | nero | piatto. Chiude il guscio; ha il foro Ø 7 mm per il cavo e le asole. |
+| `3_retro_nero.3mf` | nero | col marchio sul piatto, labbro in su. È già disegnato specchiato: girato, combacia col guscio. Ha il foro Ø 7 mm per il cavo e le asole. |
 
 Non servono supporti, e ogni pezzo è di un colore solo.
 

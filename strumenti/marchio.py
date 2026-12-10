@@ -24,3 +24,27 @@ def logo_emozioni(larghezza):
             polys.append(np.column_stack([(c[:, 0] + 0.5 - W / 2) * px, (H / 2 - c[:, 1] - 0.5) * px]))
     s = larghezza / info["width_mm"]
     return CrossSection(polys, FillRule.EvenOdd).scale([s, s])
+
+
+def incidi_marchio(corpo, zona, larg_max=34.0, larg_min=14.0, prof=0.6, evita=None, vicino=(0.0, 0.0), passo=1.0):
+    """Incide il marchio sulla faccia a z=0 (quella sul piatto), specchiato perché si legga
+    guardando il pezzo da sotto. Cerca la larghezza più grande (da larg_max a larg_min) e la
+    posizione più vicina a `vicino` in cui il marchio, con 1,5 mm di margine, sta tutto dentro
+    `zona` (CrossSection) senza toccare `evita`. Se non c'è posto restituisce il pezzo com'è."""
+    from manifold3d import Manifold, JoinType
+    dentro = zona.offset(-1.5, JoinType.Round)
+    if evita is not None:
+        dentro = dentro - evita.offset(1.5, JoinType.Round)
+    b = zona.bounds()
+    punti = sorted(((x, y) for x in np.arange(b[0], b[2], passo) for y in np.arange(b[1], b[3], passo)),
+                   key=lambda p: (p[0] - vicino[0]) ** 2 + (p[1] - vicino[1]) ** 2)
+    larg = larg_max
+    while larg >= larg_min:
+        lg = logo_emozioni(larg).mirror([1, 0])
+        ingombro = lg.hull()
+        for x, y in punti:
+            if (ingombro.translate([x, y]) - dentro).area() < 1e-6:
+                return corpo - Manifold.extrude(lg.translate([x, y]), prof + 0.01).translate([0, 0, -0.01])
+        larg -= 2.0
+    print("marchio: nessun posto libero")
+    return corpo

@@ -20,6 +20,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 COMP = os.path.join(QUI, "..", "..", "emozioni-in-3d", "primo-compleanno")
 sys.path.insert(0, COMP)
 from genera import testo_2d, scrivi_3mf, COLORI, salva_stl   # noqa: E402
+from marchio import incidi_marchio   # noqa: E402
 set_circular_segments(64)
 R = JoinType.Round
 FONT = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
@@ -67,20 +68,20 @@ def main():
     retro = retro + Manifold.extrude(lab - lab.offset(-1.6, R), LABBRO).translate([0, 0, RETRO])
     # asole: dove dentro il vano c'è posto per tutta l'asola (cerco vicino al 20% e all'80% della lunghezza)
     import numpy as np
-    dentro = vuoto.offset(-1.5, R)
+    dentro = vuoto.offset(-1.5, R); asole = []
     for f in (0.2, 0.8):
         x0 = sb[0] + (sb[2] - sb[0]) * f
         for dx in np.arange(0, 30, 1.0):
             trovata = None
             for x in (x0 + dx, x0 - dx):
                 for y in np.arange(sb[1], sb[3], 1.0):
-                    asola = (CrossSection.circle(4.0).translate([x, y]) + CrossSection.circle(2.0).translate([x, y + 7])).hull()
+                    asola = (CrossSection.circle(4.0).translate([x, y]) + CrossSection.circle(2.0).translate([x, y - 7])).hull()   # in piedi la parte stretta va in alto
                     if (asola - dentro).area() < 1e-6:
                         trovata = asola; break
                 if trovata: break
             if trovata: break
         assert trovata, "nessun posto per l'asola"
-        retro = retro - Manifold.extrude(trovata, RETRO + 1).translate([0, 0, -0.5])
+        retro = retro - Manifold.extrude(trovata, RETRO + 1).translate([0, 0, -0.5]); asole.append(trovata)
     # foro per il cavo USB (Ø 7): il primo posto libero partendo dal centro
     for x in sorted(np.arange(sb[0], sb[2], 1.0), key=abs):
         foro = next((CrossSection.circle(3.5).translate([x, y]) for y in np.arange(sb[1], sb[3], 1.0)
@@ -88,6 +89,11 @@ def main():
         if foro:
             break
     retro = retro - Manifold.extrude(foro, RETRO + 0.2).translate([0, 0, -0.1])
+    # Il retro va girato sottosopra per chiudere il guscio: per stamparlo (labbro in su) lo disegno
+    # specchiato, così una volta girato combacia. Poi incido il marchio sulla faccia esterna (sul piatto).
+    retro = retro.mirror([0, 1, 0])
+    buchi = CrossSection.batch_boolean([foro] + asole, OpType.Add).mirror([0, 1])
+    retro = incidi_marchio(retro, sag.mirror([0, 1]), 34.0, prof=0.6, evita=buchi)
 
     os.makedirs(os.path.join(QUI, "parti"), exist_ok=True); os.makedirs(os.path.join(QUI, "stampa"), exist_ok=True)
     for f in os.listdir(os.path.join(QUI, "parti")):
@@ -96,7 +102,7 @@ def main():
     def in_piedi(m):
         return m.rotate([-90, 0, 0]).translate([0, 0, -sb[1]])
     lett_mont = lett_p.translate([0, 0, FRONTALE - LETT])        # faccia della lettera a filo del frontale
-    retro_mont = retro.mirror([0, 0, 1]).translate([0, 0, PROF + RETRO])
+    retro_mont = retro.rotate([180, 0, 0]).translate([0, 0, PROF + RETRO])   # rotazione vera, come la giri a mano
     scena = []
     for nome, m, col in (("guscio", guscio, "nero"), ("lettere", lett_mont, "arancione"), ("retro", retro_mont, "nero")):
         f = os.path.join(QUI, "parti", nome + ".stl"); salva_stl(in_piedi(m), f); scena.append({"stl": f, "colore": COLORI[col]})
@@ -108,7 +114,7 @@ def main():
         os.remove(os.path.join(QUI, "stampa", f))
     scrivi_3mf(os.path.join(QUI, "stampa", "1_guscio_nero.3mf"), [("guscio", [("guscio", "nero", c(guscio))], (0, 0))])
     scrivi_3mf(os.path.join(QUI, "stampa", "2_lettere_arancioni.3mf"), [("lettere", [("lettere", "arancione", c(lett_p))], (0, 0))])
-    scrivi_3mf(os.path.join(QUI, "stampa", "3_retro_nero.3mf"), [("retro", [("retro", "nero", c(retro))], (0, 0))])
+    scrivi_3mf(os.path.join(QUI, "stampa", "3_retro_nero.3mf"), [("retro", [("retro", "nero", retro.translate([-sb[0] + 3, sb[3] + 3, 0]))], (0, 0))])
     for n, m in (("guscio", guscio), ("lettere", lett_p), ("retro", retro)):
         print(f"{n}: {m.volume() / 1000:.1f} cm³ (~{m.volume() / 1000 * 1.24:.0f} g pieno)")
 

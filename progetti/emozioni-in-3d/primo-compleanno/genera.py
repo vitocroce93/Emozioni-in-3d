@@ -21,6 +21,7 @@ from manifold3d import Manifold, CrossSection, JoinType, OpType, set_circular_se
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(QUI, "..", "vasi-geometrici"))
 from genera_vasi import testo_2d, logo_emozioni, scrivi_3mf, COLORI   # noqa: E402
+from marchio import incidi_marchio   # noqa: E402
 
 set_circular_segments(96)
 R_ = JoinType.Round
@@ -281,6 +282,8 @@ def calamita(nome, data="", numero="1"):
     lastra = Manifold.extrude(sagoma, T)
     magnete = Manifold.cylinder(2.2, 5.15, 5.15, 64).translate([0, 2.0, -0.01])
     lastra = lastra - magnete
+    # marchio sul retro, sotto il magnete
+    lastra = incidi_marchio(lastra, pall, 24.0, 16.0, prof=0.4, evita=cerchio(5.15, (0, 2.0)), vicino=(0, -14.0))
     uno = testo_2d(numero, FONT, 26.0, 23.0).translate([0, 9.0])
     nome_cs = scritta_2d(nome, 34.0, 8.0).translate([0, -8.5])
     scritte = [uno, nome_cs]
