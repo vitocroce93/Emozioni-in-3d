@@ -2,7 +2,7 @@
 
 ![Lampada](anteprime/confronto.png)
 
-Lunga **25 cm** (quasi tutto il piatto della P2S), alta 5 cm e profonda 2,8 cm. Il guscio nero è un blocco unico, quasi rettangolare: sopra e sotto è dritto, alle due estremità segue la Q e la Y. Dentro c'è un unico vano per i LED; davanti le lettere arancioni sono incastrate a filo. Ha il fondo dritto, quindi sta in piedi su una mensola; dietro ha 2 asole per appenderla al muro e il marchio **Emozioni in 3D** inciso.
+Lunga **25 cm** (quasi tutto il piatto della P2S), alta **7,5 cm** e profonda 2,8 cm. Le lettere sono avvicinate e allungate in verticale (stile condensato da insegna) per arrivare a quell'altezza. Il guscio nero è un blocco unico, quasi rettangolare: sopra e sotto è dritto, alle due estremità segue la Q e la Y. Dentro c'è un unico vano per i LED; davanti le lettere arancioni sono incastrate a filo. Ha il fondo dritto, quindi sta in piedi su una mensola; dietro ha 2 asole per appenderla al muro e il marchio **Emozioni in 3D** inciso, grande in proporzione alla lampada (circa 1/5 della lunghezza).
 
 
 ## Pezzi (`stampa/`)

@@ -26,7 +26,7 @@ R = JoinType.Round
 FONT = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 COLORI.update({"arancione": "#F07A1E", "nero": "#1C1C1C"})
 
-BORDO = 5.0        # bordo nero attorno alle lettere (unisce le lettere tra loro)
+BORDO = 6.5        # bordo nero attorno alle lettere (unisce le lettere tra loro)
 PARETE = 2.0       # pareti del guscio
 FRONTALE = 2.0     # spessore del frontale nero
 PROF = 26.0        # profondità totale del guscio (frontale compreso)
@@ -34,15 +34,43 @@ LETT, FLANGIA, FL_LARGA = 1.2, 0.8, 1.2   # lettera arancione: spessore, bordino
 GIOCO = 0.15       # gioco lettera / buco, per lato
 RETRO, LABBRO = 2.0, 4.0
 GRASSETTO = 0.8
-CODA_SPESS, CODA_DA, CODA_A = 0.85, 0.12, 0.56   # coda della Q: spessore (× la I), inizio e fine (× la Q)
-CHIUSURA = 14.0   # quanto "riempio" tra le lettere    # il carattere è un po' più sottile del logo: lo ingrosso di poco
+CODA_SPESS, CODA_DA, CODA_A = 0.6, 0.2, 0.56   # coda della Q: spessore (× la I), inizio e fine (× la Q)
+ALTO_TOT = 75.0    # altezza totale dell'insegna (mm)
+BORDO_V = 6.5      # bordo nero sopra e sotto le lettere
+SPAZIO = 3.0       # spazio tra una lettera e l'altra (il carattere originale le tiene più larghe)
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--testo", default="QUICKLY"); ap.add_argument("--lungo", type=float, default=250.0)
     a = ap.parse_args()
-    alt = 70.0
-    lett = testo_2d(a.testo, FONT, a.lungo - 2 * (BORDO + GRASSETTO), alt).offset(GRASSETTO, R)
+    # lettere più vicine e allungate in verticale (stile condensato da insegna), così con 25 cm di
+    # lunghezza l'insegna arriva ad ALTO_TOT di altezza
+    grezzo = sorted(testo_2d(a.testo, FONT, 10000, 40.0).decompose(), key=lambda c: c.bounds()[0])
+    T = a.lungo - 2 * (BORDO + GRASSETTO)
+    fondi = sorted(c.bounds()[1] for c in grezzo); cime = sorted(c.bounds()[3] for c in grezzo)
+    caps = cime[len(cime) // 2] - fondi[len(fondi) // 2]
+    # spaziatura "a occhio": ogni lettera si avvicina alla precedente finché la distanza vera
+    # tra le forme (non tra i rettangoli) è uguale per tutte
+    def accosta(gap):
+        x, messe = 0.0, []
+        for c in grezzo:
+            c = c.translate([x + gap - c.bounds()[0], 0])       # parto a distanza gap dal rettangolo della precedente
+            if messe:
+                prima = messe[-1].offset(gap, R)
+                passo = 0.0
+                while (prima ^ c.translate([-(passo + 0.05), 0])).area() < 1e-6 and passo < 20:
+                    passo += 0.05
+                c = c.translate([-passo, 0])
+            messe.append(c); x = c.bounds()[2]
+        return CrossSection.batch_boolean(messe, OpType.Add)
+    g = SPAZIO / 1.5
+    for _ in range(3):            # il gap si misura prima della scala: lo aggiusto un paio di volte
+        lett = accosta(g)
+        sx = T / (lett.bounds()[2] - lett.bounds()[0]); g = SPAZIO / sx
+    lett = accosta(g)
+    sx = T / (lett.bounds()[2] - lett.bounds()[0])
+    sy = (ALTO_TOT - 2 * BORDO_V - 2 * GRASSETTO) / caps
+    lett = lett.scale([sx, sy]).offset(GRASSETTO, R)
     # base: il fondo della maggior parte delle lettere. La coda della Q scende molto sotto:
     # la accorcio (come nel logo) e taglio dritto il bordo nero, così la lampada sta in piedi
     fondi = sorted(c.bounds()[1] for c in lett.decompose())
@@ -58,17 +86,18 @@ def main():
     coda = (CrossSection.circle(r).translate([cx + CODA_DA * w, cy - CODA_DA * h]) +
             CrossSection.circle(r).translate([cx + CODA_A * w - r * 0.7, cy - CODA_A * h + r * 0.7])).hull()
     lett = CrossSection.batch_boolean([q, coda] + pezzi[1:], OpType.Add) ^ sopra(base - 1.5)
-    sag = lett.offset(BORDO, R) ^ sopra(base - BORDO)
+    sag = lett.offset(BORDO, R) ^ sopra(base - BORDO_V)
     # sagoma piena: un rettangolo dal centro della prima lettera al centro dell'ultima, alto quanto la
     # scritta col bordo; alle due estremità segue il profilo della Q e della Y. Dentro: un unico vano per i LED
     comp = sorted(lett.decompose(), key=lambda c: c.bounds()[0])
     bq, by_, bt = comp[0].bounds(), comp[-1].bounds(), lett.bounds()
-    fascia = CrossSection.square([(by_[0] + by_[2]) / 2 - (bq[0] + bq[2]) / 2, bt[3] + BORDO - (base - BORDO)]) \
-        .translate([(bq[0] + bq[2]) / 2, base - BORDO])
+    fascia = CrossSection.square([(by_[0] + by_[2]) / 2 - (bq[0] + bq[2]) / 2, bt[3] + BORDO_V - (base - BORDO_V)]) \
+        .translate([(bq[0] + bq[2]) / 2, base - BORDO_V])
     # la Y la riempio fino al suo contorno esterno (niente tacca tra i bracci)
-    sag = (sag + fascia + comp[-1].hull().offset(BORDO, R)).offset(3, R).offset(-3, R) ^ sopra(base - BORDO)
+    # Q e Y riempite fino al loro contorno esterno (niente buco della Q che passa da parte a parte, niente tacca nella Y)
+    sag = (sag + fascia + comp[0].hull().offset(BORDO, R) + comp[-1].hull().offset(BORDO, R)).offset(3, R).offset(-3, R) ^ sopra(base - BORDO_V)
     # sopra dritto: all'altezza delle lettere piatte (Q e C, tonde, salgono di qualche decimo in più)
-    cima = sorted(c.bounds()[3] for c in comp)[len(comp) // 2] + BORDO
+    cima = sorted(c.bounds()[3] for c in comp)[len(comp) // 2] + BORDO_V
     sag = sag - CrossSection.square([1000, 100]).translate([-500, cima])
     b = sag.bounds(); centro = [-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2]
     # la faccia a vista è quella sul piatto (z=0): vista da lì la scritta deve leggersi dritta
@@ -115,7 +144,9 @@ def main():
     # specchiato, così una volta girato combacia. Poi incido il marchio sulla faccia esterna (sul piatto).
     retro = retro.mirror([0, 1, 0])
     buchi = CrossSection.batch_boolean([foro] + asole, OpType.Add).mirror([0, 1])
-    retro = incidi_marchio(retro, sag.mirror([0, 1]), 34.0, prof=0.6, evita=buchi)
+    # marchio in proporzione alla lampada: circa un quinto della lunghezza, mai più di 2/3 dell'altezza
+    larg_logo = min(0.2 * (sb[2] - sb[0]), 0.65 * (sb[3] - sb[1]))
+    retro = incidi_marchio(retro, sag.mirror([0, 1]), larg_logo, larg_min=0.6 * larg_logo, prof=0.6, evita=buchi)
 
     os.makedirs(os.path.join(QUI, "parti"), exist_ok=True); os.makedirs(os.path.join(QUI, "stampa"), exist_ok=True)
     for f in os.listdir(os.path.join(QUI, "parti")):
