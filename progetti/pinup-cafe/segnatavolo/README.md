@@ -40,6 +40,7 @@ Targhette piatte da attaccare al tavolo, come quelle di metallo: logo PIN-UP sop
 - **Uscita**: 6 targhette per piatto, un file `.3mf` per piatto.
 
 ```bash
+python3 genera_targhette.py --numeri "1,2,2 BIS,3,3 BIS,...,18,18 BIS,19-26,36"   # quelle del locale (44, in stampa/)
 python3 genera_targhette.py --tavoli 12                    # tavoli 1–12, fondo bianco
 python3 genera_targhette.py --tavoli 20 --fondo argento
 python3 genera_targhette.py --numeri 1-8,10,12,DEHORS1      # numeri o nomi a scelta
