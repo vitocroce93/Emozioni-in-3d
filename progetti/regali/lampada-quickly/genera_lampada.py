@@ -34,6 +34,7 @@ LETT, FLANGIA, FL_LARGA = 1.2, 0.8, 1.2   # lettera arancione: spessore, bordino
 GIOCO = 0.15       # gioco lettera / buco, per lato
 RETRO, LABBRO = 2.0, 4.0
 GRASSETTO = 0.8
+CODA_SPESS, CODA_DA, CODA_A = 0.85, 0.12, 0.56   # coda della Q: spessore (× la I), inizio e fine (× la Q)
 CHIUSURA = 14.0   # quanto "riempio" tra le lettere    # il carattere è un po' più sottile del logo: lo ingrosso di poco
 
 def main():
@@ -47,7 +48,16 @@ def main():
     fondi = sorted(c.bounds()[1] for c in lett.decompose())
     base = fondi[len(fondi) // 2]
     sopra = lambda y: CrossSection.square([1000, 1000]).translate([-500, y])
-    lett = lett ^ sopra(base - 1.5)
+    # Q: tolgo la coda originale (scende troppo sotto) e ne metto una diagonale ben visibile,
+    # che parte dentro l'occhiello e attraversa l'anello in basso a destra
+    pezzi = sorted(lett.decompose(), key=lambda c: c.bounds()[0])
+    q = pezzi[0] ^ sopra(base - 0.5)
+    bq = q.bounds(); w, h = bq[2] - bq[0], bq[3] - bq[1]; cx, cy = (bq[0] + bq[2]) / 2, (bq[1] + bq[3]) / 2
+    tratto = pezzi[2].bounds()[2] - pezzi[2].bounds()[0]          # spessore della I
+    r = tratto * CODA_SPESS / 2
+    coda = (CrossSection.circle(r).translate([cx + CODA_DA * w, cy - CODA_DA * h]) +
+            CrossSection.circle(r).translate([cx + CODA_A * w - r * 0.7, cy - CODA_A * h + r * 0.7])).hull()
+    lett = CrossSection.batch_boolean([q, coda] + pezzi[1:], OpType.Add) ^ sopra(base - 1.5)
     sag = lett.offset(BORDO, R) ^ sopra(base - BORDO)
     # sagoma piena: un rettangolo dal centro della prima lettera al centro dell'ultima, alto quanto la
     # scritta col bordo; alle due estremità segue il profilo della Q e della Y. Dentro: un unico vano per i LED

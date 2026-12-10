@@ -25,7 +25,7 @@ Non servono supporti, e ogni pezzo è di un colore solo.
 
 - **Lettere più trasparenti**: in Bambu Studio usa riempimento 100% e motivo «concentrico». Se la luce resta debole, metti `LETT = 0.8` in `genera_lampada.py` e rigenera.
 - **Gioco**: le lettere hanno 0,15 mm di gioco per lato (`GIOCO`), il retro 0,15 mm.
-- Il carattere è Liberation Sans Bold, un po' ingrossato e con la coda della Q accorciata, per avvicinarsi al logo.
+- Il carattere è Liberation Sans Bold, un po' ingrossato; la coda della Q è ridisegnata (diagonale, attraversa l'anello) per riconoscerla bene anche accesa.
 
 ```bash
 python3 genera_lampada.py                      # QUICKLY, 25 cm
