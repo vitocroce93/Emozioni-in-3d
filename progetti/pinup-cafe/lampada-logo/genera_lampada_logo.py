@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Lampada col logo tondo PIN-UP Cafe (versione completa, con «FOOD · ON · MUSIC · NOW»).
+Lampada col logo tondo PIN-UP Cafe (versione completa, con «FOOD · ON · MUSIC · NOW»). Contorno nero dritto.
 Grande quanto il piatto della P2S. Si accendono SOLO le parti bianche: blu, rosso e grigio
 sono spessi e coprenti, quindi restano scuri e risaltano sul bianco luminoso.
 
@@ -55,6 +55,7 @@ def cerca(zona, forma, vicino):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--lungo", type=float, default=244.0)
+    ap.add_argument("--solo-bianco", action="store_true", help="colori spessi: si accende solo il bianco")
     a = ap.parse_args()
     info = json.load(open(os.path.join(LOGHI, "logo_tondo_grande.json")))
     px, W, H = info["mm_per_px"], info["px_w"], info["px_h"]
@@ -80,25 +81,29 @@ def main():
     sp = lambda cs: cs.mirror([0, 1])
     # --- frontale (faccia a z=0)
     fr = [("bianco", "bianco", Manifold.extrude(sp(bianco), BIANCO_T))] + \
-         [(c, c, Manifold.extrude(sp(v), COLORE_T)) for c, v in col.items()]
+         [(c, c, Manifold.extrude(sp(v), COLORE_T if a.solo_bianco else BIANCO_T)) for c, v in col.items()]
     fr = [p for p in fr if p[2].volume() > 0.01]
     # --- guscio
-    est = sp(sil.offset(BORDO, R)); dentro = sp(sil.offset(GIOCO, R))
-    guscio = Manifold.extrude(est, PROF) - Manifold.extrude(dentro, PROF).translate([0, 0, LABBRO_F_T])
+    # contorno esterno a linee dritte (inviluppo convesso del logo), non segue la fascia PIN-UP
+    dritto = sil.hull()
+    est = sp(dritto.offset(BORDO, R)); dentro = sp(sil.offset(GIOCO, R)); vano = sp(dritto.offset(GIOCO, R))
+    T_FR = COLORE_T if a.solo_bianco else BIANCO_T
+    guscio = Manifold.extrude(est, PROF) - Manifold.extrude(dentro, T_FR + 0.01).translate([0, 0, LABBRO_F_T]) \
+             - Manifold.extrude(vano, PROF).translate([0, 0, LABBRO_F_T + T_FR])
     guscio = guscio - Manifold.extrude(sp(sil.offset(-LABBRO_F, R)), LABBRO_F_T + 0.2).translate([0, 0, -0.1])
     # --- retro (disegnato in coordinate "arte": girato sul guscio combacia)
-    retro = Manifold.extrude(sil.offset(BORDO, R), RETRO)
-    lab = sil.offset(GIOCO - GIOCO, R)
+    retro = Manifold.extrude(dritto.offset(BORDO, R), RETRO)
+    lab = dritto
     lab = lab.offset(-GIOCO, R)
     retro = retro + Manifold.extrude(lab - lab.offset(-1.6, R), LABBRO).translate([0, 0, RETRO])
-    zona = sil.offset(-6, R)
+    zona = dritto.offset(-6, R)
     asola = (CrossSection.circle(4.0) + CrossSection.circle(2.0).translate([0, 7])).hull()   # parte stretta in alto
     h = sb[3] - sb[1]; w = sb[2] - sb[0]
     buchi = [cerca(zona, asola, (sb[0] + 0.3 * w, sb[1] + 0.72 * h)), cerca(zona, asola, (sb[0] + 0.7 * w, sb[1] + 0.72 * h))]
     buchi.append(cerca(zona, CrossSection.circle(3.5), (0, sb[1] + 0.12 * h)))                 # cavo, in basso
     for bu in buchi:
         retro = retro - Manifold.extrude(bu, RETRO + 1).translate([0, 0, -0.5])
-    retro = incidi_marchio(retro, sil, 0.2 * w, larg_min=0.12 * w, prof=0.6,
+    retro = incidi_marchio(retro, dritto, 0.2 * w, larg_min=0.12 * w, prof=0.6,
                            evita=CrossSection.batch_boolean(buchi, OpType.Add), vicino=(0, 0))
 
     # --- montaggio (per le immagini): frontale dentro il guscio, retro girato dietro

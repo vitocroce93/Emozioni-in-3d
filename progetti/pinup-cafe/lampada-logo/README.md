@@ -1,7 +1,9 @@
 # Lampada logo PIN-UP Cafe (tondo completo)
 
 Insegna luminosa col logo tondo completo («FOOD · ON · MUSIC · NOW»), grande quanto il piatto della P2S.
-**Si accendono solo le parti bianche**: blu, rosso e grigio sono spessi e coprenti, quindi restano scuri e risaltano.
+**Si accende tutto il logo**: tutti i colori sono spessi 1 mm e fanno passare la luce.
+Il contorno nero è a linee dritte e non segue la fascia PIN-UP: gli angoli tra fascia e ottagono sono riempiti di nero.
+(Variante con solo il bianco acceso: `python3 genera_lampada_logo.py --solo-bianco`.)
 
 - Logo: **244 × 211 mm** · ingombro con guscio: **250 × 217 × 34 mm**
 - Marchio Emozioni in 3D inciso sul retro, in proporzione.
@@ -12,8 +14,8 @@ Insegna luminosa col logo tondo completo («FOOD · ON · MUSIC · NOW»), grand
 
 | File | Colore | Note |
 |---|---|---|
-| `1_frontale_colori.3mf` | bianco + grigio + rosso + blu (AMS) | faccia sul piatto. Bianco 1 mm (passa la luce), colori 2,4 mm (coprenti) |
-| `2_guscio_nero.3mf` | nero | pareti sul contorno del logo, bordino davanti da 1,5 mm dove appoggia il frontale |
+| `1_frontale_colori.3mf` | bianco + grigio + rosso + blu (AMS) | faccia sul piatto, tutto 1 mm |
+| `2_guscio_nero.3mf` | nero | contorno a linee dritte, bordino davanti da 1,5 mm dove appoggia il frontale |
 | `3_retro_nero.3mf` | nero | si incastra nel guscio; 2 asole per appenderla, foro Ø7 per il cavo, marchio |
 
 ## Montaggio
@@ -26,4 +28,4 @@ Insegna luminosa col logo tondo completo («FOOD · ON · MUSIC · NOW»), grand
 - Filamenti mancanti: blu scuro e grigio → da comprare (es. PLA Matte Dark Blue, PLA Basic Gray),
   oppure ricolorare in Bambu Studio (es. grigio → nero).
 
-Rigenerare: `python3 genera_lampada_logo.py [--lungo 244]`
+Rigenerare: `python3 genera_lampada_logo.py [--lungo 244] [--solo-bianco]`
