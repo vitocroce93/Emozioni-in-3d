@@ -24,3 +24,23 @@ python3 genera_segnatavolo.py --url "https://..." --titolo "WI-FI" --sotto "inqu
 ```
 
 Se il link del menù cambia, va rigenerato e ristampato. Prima di farne tanti, conviene stamparne uno e provarlo con 2 o 3 telefoni diversi.
+
+# Targhette da tavolo numerate
+
+![Targhette](anteprime/targhette.png)
+
+Targhette piatte da attaccare al tavolo, come quelle di metallo: logo PIN-UP sopra, QR del menù, «MENÙ» in verticale e «TAVOLO n» sotto.
+
+- **Misure**: 74 × 100 × 2,4 mm, angoli arrotondati e bordo superiore smussato.
+- **Montaggio**: si attaccano con biadesivo forte (tipo 3M VHB).
+- **Stampa**: faccia in su. I colori sono intarsiati negli ultimi 3 strati, quindi la superficie è liscia e si pulisce con un panno.
+- **Due versioni**:
+  - `bianco`: fondo bianco, QR nero, logo e scritte blu e grigio;
+  - `argento`: fondo grigio chiaro e tutto il resto nero, simile alla targhetta di metallo.
+- **Uscita**: 6 targhette per piatto, un file `.3mf` per piatto.
+
+```bash
+python3 genera_targhette.py --tavoli 12                    # tavoli 1–12, fondo bianco
+python3 genera_targhette.py --tavoli 20 --fondo argento
+python3 genera_targhette.py --numeri 1-8,10,12,DEHORS1      # numeri o nomi a scelta
+```
