@@ -1,21 +1,21 @@
 # Filamenti per i lavori PIN-UP Cafe (Bambu Lab P2S + AMS 4 slot)
 
-Spunta quelli che hai già. Tutti PLA 1,75 mm, bobina da 1 kg.
+Tutti comprati (dicembre 2026). Oltre a questi ci sono: PLA Matte Carbone (nero), PLA Basic Arancione e Viola, PLA Silk Glow Orange, Sunlu PLA+ Sakura Pink. Tutti PLA 1,75 mm, bobina da 1 kg.
 Per il cibo consiglio il **PLA Matte**: ha un aspetto meno "plastica" e più realistico. Il PLA Basic va benissimo per i dettagli e costa uguale.
 
 | ✔ | Colore | Bambu Lab consigliato | Alternativa | Dove si usa |
 |---|---|---|---|---|
-| [ ] | Bianco | PLA Basic **Jade White** (10100) | Matte Ivory White | dettagli di polpo e pesce, fascia delle patatine, base del portachiavi |
-| [ ] | Nero | PLA Basic **Black** (10101) | Matte Charcoal | pupille, sorrisi, scritta del portachiavi (opzione) |
-| [ ] | Rosso | PLA Basic **Red** (10200) | Matte Scarlet Red | polpo, cartoccio patatine, pomodoro, salsa e salame della pizza, scritta del portachiavi |
-| [ ] | Giallo | PLA Basic **Yellow** (10400) o **Sunflower Yellow** (10402) | Matte Lemon Yellow | formaggio, mozzarella, patatine |
-| [ ] | Pane dorato | PLA Matte **Caramel** | Matte Latte Brown | pane dell'hamburger |
-| [ ] | Beige | PLA Basic **Beige** (10201) | Matte Desert Tan | pane del tramezzino, impasto della pizza |
-| [ ] | Marrone | PLA Basic **Cocoa Brown** (10802) | Matte Dark Brown | carne dell'hamburger |
-| [ ] | Verde insalata | PLA Basic **Bambu Green** (10501) | Matte Grass Green | insalata |
-| [ ] | Verde oliva | PLA Basic **Mistletoe Green** (10502) | Matte Dark Green | oliva del tramezzino |
-| [ ] | Rosa | PLA Basic **Pink** (10203) | Matte Sakura Pink | prosciutto |
-| [ ] | Azzurro | PLA Basic **Cyan** (10603) | Basic Blue / Matte Ice Blue | pesciolino |
+| [x] | Bianco | PLA Basic **Jade White** (10100) | Matte Ivory White | dettagli di polpo e pesce, fascia delle patatine, base del portachiavi |
+| [x] | Nero | PLA Basic **Black** (10101) | Matte Charcoal | pupille, sorrisi, scritta del portachiavi (opzione) |
+| [x] | Rosso | PLA Basic **Red** (10200) | Matte Scarlet Red | polpo, cartoccio patatine, pomodoro, salsa e salame della pizza, scritta del portachiavi |
+| [x] | Giallo | PLA Basic **Yellow** (10400) o **Sunflower Yellow** (10402) | Matte Lemon Yellow | formaggio, mozzarella, patatine |
+| [x] | Pane dorato | PLA Matte **Caramel** | Matte Latte Brown | pane dell'hamburger |
+| [x] | Beige | PLA Basic **Beige** (10201) | Matte Desert Tan | pane del tramezzino, impasto della pizza |
+| [x] | Marrone | PLA Basic **Cocoa Brown** (10802) | Matte Dark Brown | carne dell'hamburger |
+| [x] | Verde insalata | PLA Basic **Bambu Green** (10501) | Matte Grass Green | insalata |
+| [x] | Verde oliva | PLA Basic **Mistletoe Green** (10502) | Matte Dark Green | oliva del tramezzino |
+| [x] | Rosa | PLA Basic **Pink** (10203) | Matte Sakura Pink | prosciutto |
+| [x] | Azzurro | PLA Basic **Cyan** (10603) | Basic Blue / Matte Ice Blue | pesciolino |
 
 Per risparmiare (9 colori invece di 11):
 
