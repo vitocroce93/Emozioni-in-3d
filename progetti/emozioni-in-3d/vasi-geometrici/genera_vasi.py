@@ -192,8 +192,9 @@ def costruisci(stile, oggetto, nome="", data="", vuoto=False, R=None):
             fette.append(Manifold.extrude(sez, 10.0 if z + 1.0 >= H else 1.01).translate([0, 0, z]))
         cav = Manifold.batch_boolean(fette, OpType.Add)
 
-    if oggetto in ("mini", "fioriera_mini") and (nome or data):
-        est, cav, inc_testo = pannello_nome(est, cav, H, parete, nome, data)
+    if oggetto in ("mini", "fioriera_mini", "vaso", "portapenne") and (nome or data):
+        k = 1.0 if oggetto in ("mini", "fioriera_mini") else 1.6     # sui pezzi grandi scritta e pannello più grandi
+        est, cav, inc_testo = pannello_nome(est, cav, H, parete, nome, data, k)
         if vuoto:   # solo il pannello, senza scritta (per le anteprime del sito)
             inc_testo = Manifold()
     else:
@@ -231,7 +232,7 @@ def costruisci_adatto(stile, oggetto, nome="", data="", vuoto=False):
             return v
         R += 1.0
 
-def pannello_nome(est, cav, H, parete, nome, data):
+def pannello_nome(est, cav, H, parete, nome, data, k=1.0):
     """pannello a rombo incassato sul fianco +X con nome e data incisi (come sul vaso a cuore)"""
     ZC = H * 0.5
     pts = np.vstack(est.slice(ZC).to_polygons())
@@ -239,17 +240,17 @@ def pannello_nome(est, cav, H, parete, nome, data):
     vicino = np.abs(ang) < 0.5
     x_max = pts[vicino, 0].max()
     righe = []
-    if nome:
-        righe.append(testo_2d(nome, FONT_NOME, 26.0, 7.0))
+    for riga in (nome.split("|") if nome else []):        # "|" va a capo: "Greta|e Cloè"
+        righe.append(testo_2d(riga.strip(), FONT_NOME, 26.0 * k, 7.0 * k))
     if data:
-        righe.append(testo_2d(data, FONT_DATA, 22.0, 3.6))
+        righe.append(testo_2d(data, FONT_DATA, 22.0 * k, 3.6 * k))
     testo = CrossSection()
     y = 0.0
     alt = [r.bounds()[3] - r.bounds()[1] for r in righe]
-    tot = sum(alt) + 2.0 * (len(righe) - 1)
+    tot = sum(alt) + 2.0 * k * (len(righe) - 1)
     y = tot / 2
     for r, h in zip(righe, alt):
-        testo = testo + r.translate([0, y - h / 2]); y -= h + 2.0
+        testo = testo + r.translate([0, y - h / 2]); y -= h + 2.0 * k
     b = testo.bounds()
     hw, hh = (b[2] - b[0]) / 2 + 2.5, (b[3] - b[1]) / 2 + 2.5
     rombo = CrossSection([np.array([(-hw - hh * 0.45, 0), (-hw, -hh), (hw, -hh), (hw + hh * 0.45, 0), (hw, hh), (-hw, hh)])])
@@ -281,11 +282,12 @@ if __name__ == "__main__":
     ap.add_argument("--oggetti", default=",".join(OGGETTI))
     ap.add_argument("--nome", default="Giulia")
     ap.add_argument("--data", default="12 · 05 · 2027")
+    ap.add_argument("--file", default="", help="suffisso del nome file, es. greta_cloe → vaso_<stile>_greta_cloe")
     ap.add_argument("--vuoto", action="store_true", help="pannello dei mini senza scritta, salvato come mini_vuoto_<stile> (anteprime sito)")
     a = ap.parse_args()
     for ogg in a.oggetti.split(","):
         for st in a.stili.split(","):
             v = costruisci_adatto(st, ogg, a.nome, a.data, a.vuoto)
-            nf = f"{ogg}_vuoto_{st}" if a.vuoto else f"{ogg}_{st}"
+            nf = f"{ogg}_vuoto_{st}" if a.vuoto else f"{ogg}_{st}" + (f"_{a.file}" if a.file else "")
             ok = salva(nf, v); bb = v.bounding_box()
             print(f"{nf:26s} {bb[3]-bb[0]:.0f} x {bb[4]-bb[1]:.0f} x {bb[5]-bb[2]:.0f} mm | {v.volume()*1.24/1000:.0f} g PLA | chiuso {ok}", flush=True)

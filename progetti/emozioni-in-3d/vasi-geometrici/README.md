@@ -81,3 +81,12 @@ In `genera_vasi.py` ogni stile è una piccola funzione che, per ogni anello di p
 - le pieghe dentro/fuori.
 
 Le misure di ogni oggetto sono nella tabella `OGGETTI`.
+
+## Nome anche sul vaso grande
+
+```bash
+python3 genera_vasi.py --oggetti vaso --stili origami,onda --nome "Greta|e Cloè" --data "" --file greta_cloe
+```
+`|` manda a capo. Su vaso e portapenne pannello e scritta sono 1,6 volte quelli dei mini.
+Lo stile **stella** non è adatto: le costole profonde tagliano la scritta.
+![Greta e Cloè](rendering/vaso_greta_cloe.jpg)
