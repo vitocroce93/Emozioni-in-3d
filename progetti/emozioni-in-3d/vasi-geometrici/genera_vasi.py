@@ -193,7 +193,7 @@ def costruisci(stile, oggetto, nome="", data="", vuoto=False, R=None):
         cav = Manifold.batch_boolean(fette, OpType.Add)
 
     if oggetto in ("mini", "fioriera_mini", "vaso", "portapenne") and (nome or data):
-        k = 1.0 if oggetto in ("mini", "fioriera_mini") else 1.6     # sui pezzi grandi scritta e pannello più grandi
+        k = 1.0 if oggetto in ("mini", "fioriera_mini") else 1.45    # sui pezzi grandi scritta e pannello più grandi
         est, cav, inc_testo = pannello_nome(est, cav, H, parete, nome, data, k)
         if vuoto:   # solo il pannello, senza scritta (per le anteprime del sito)
             inc_testo = Manifold()
@@ -252,14 +252,17 @@ def pannello_nome(est, cav, H, parete, nome, data, k=1.0):
     for r, h in zip(righe, alt):
         testo = testo + r.translate([0, y - h / 2]); y -= h + 2.0 * k
     b = testo.bounds()
-    hw, hh = (b[2] - b[0]) / 2 + 2.5, (b[3] - b[1]) / 2 + 2.5
+    mg = 2.5 if k <= 1.0 else 6.0            # sui pezzi grandi più margine: le pareti del pannello non coprono le lettere ai lati
+    hw, hh = (b[2] - b[0]) / 2 + mg, (b[3] - b[1]) / 2 + 2.5
     rombo = CrossSection([np.array([(-hw - hh * 0.45, 0), (-hw, -hh), (hw, -hh), (hw + hh * 0.45, 0), (hw, hh), (-hw, hh)])])
     def faccia(xp):
         t = est ^ Manifold.cube([0.2, 400, 400]).translate([xp - 0.1, -200, -200])
         return t.translate([-xp, 0, -ZC]).rotate([0, 0, -90]).rotate([-90, 0, 0]).project()
     X = x_max - 1.0
-    while (testo.offset(1.2, R_) - faccia(X)).area() > 0.3 and x_max - X < 11:
+    while (testo.offset(mg - 1.3, R_) - faccia(X)).area() > 0.3 and x_max - X < 13:
         X -= 0.4
+    if os.environ.get("DEBUG_PANNELLO"):
+        print("pannello: profondità", round(x_max - X, 1), "testo fuori faccia mm²", round((testo.offset(1.2, R_) - faccia(X)).area(), 1), "larghezza testo", round(b[2]-b[0], 1))
     prisma = Manifold.batch_hull([Manifold.extrude(rombo, 0.01), Manifold.extrude(rombo.offset(12, JoinType.Miter), 0.01).translate([0, 0, 12])])
     est = est - prisma.rotate([90, 0, 90]).translate([X, 0, ZC])
     inc = Manifold.extrude(testo, 0.6 + 0.01).rotate([90, 0, 90]).translate([X - 0.6, 0, ZC])
