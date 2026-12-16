@@ -202,10 +202,13 @@ def costruisci(stile, oggetto, nome="", data="", vuoto=False, R=None):
 
     # logo sotto il fondo, specchiato perché si legga girando l'oggetto; largo quanto il fondo permette
     fondo_sez = est.slice(0.1).offset(-3.0, R_)
-    larg = 34.0
-    while larg > 20 and (logo_emozioni(larg).offset(1.0, R_) - fondo_sez).area() > 0.5:
+    larg = 60.0      # solo il cuore con la V, il più grande che il fondo permette
+    while larg > 18 and (logo_emozioni(larg).offset(1.0, R_) - fondo_sez).area() > 0.5:
         larg -= 1.0
-    inc = Manifold.extrude(logo_emozioni(larg).mirror([1, 0]), 0.6 + 0.01).translate([0, 0, -0.01])
+    prof = min(1.0, fondo - 0.9)          # inciso a fondo (1 mm) perché si legga anche sul piatto ruvido
+    inc = Manifold.extrude(logo_emozioni(larg).mirror([1, 0]), prof + 0.01).translate([0, 0, -0.01])
+    if os.environ.get("DEBUG_PANNELLO"):
+        print("marchio sotto: largo", larg, "mm, profondo", prof, "mm")
     v = est - cav - inc - inc_testo
     pezzi = v.decompose()
     if len(pezzi) > 1:

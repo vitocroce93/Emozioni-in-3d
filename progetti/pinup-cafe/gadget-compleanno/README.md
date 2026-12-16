@@ -1,6 +1,6 @@
 # Gadget compleanni – Emozioni in 3D per PIN-UP Cafe
 
-Tutti i gadget hanno il logo **Emozioni in 3D** inciso sotto (`../../../loghi/emozioni_in_3d_*`, modulo `strumenti/marchio.py`).
+Tutti i gadget hanno il marchio **Emozioni in 3D** (solo il cuore con la V, senza scritta) inciso sotto (`../../../loghi/emozioni_in_3d_*`, modulo `strumenti/marchio.py`).
 
 ## Hamburger antistress a fette scorrevoli
 
@@ -17,7 +17,7 @@ Meccanismo progettato da zero (non è il file di MakerWorld).
 ## Stampa (`stampa/hamburger_antistress.3mf`)
 
 - **Un pezzo unico, già montato** (print-in-place), in piedi, **senza supporti**: tutte le superfici rivolte verso il basso sono a 45°.
-- **Colori a strati** (un colore per strato, 4 slot AMS): pane 0–12 mm → carne 12–21 → insalata 21–25 → pomodoro 25–28,6 → pane 28,6–54. Sotto: logo Emozioni in 3D inciso.
+- **Colori a strati** (un colore per strato, 4 slot AMS): pane 0–12 mm → carne 12–21 → insalata 21–25 → pomodoro 25–28,6 → pane 28,6–54. Sotto: marchio (cuore con la V) inciso.
 - Gioco tra le fette 0,4 mm, tra fungo e guida 0,35 mm.
 - Strato 0,2 mm (non di più, per non saldare le fette), 2 perimetri, riempimento 10–15%.
 - Appena stampato: **muovi subito tutte le fette** una per una, per staccare eventuali filamenti tra una fetta e l'altra.
@@ -67,7 +67,7 @@ Controlli sul modello: nessuna compenetrazione tra i 25 pezzi; tirando una perli
 
 | File | Misure | Colori (un colore per strato) | Note |
 |---|---|---|---|
-| `stampa/serpente_snodato.3mf` | 188 × 23 × 9,8 mm | corpo 0–8 mm → bianco 8–9 → nero 9–9,8 | 14 snodi ±28°; logo Emozioni in 3D sotto la testa; colore del corpo a piacere |
+| `stampa/serpente_snodato.3mf` | 188 × 23 × 9,8 mm | corpo 0–8 mm → bianco 8–9 → nero 9–9,8 | 14 snodi ±28°; marchio (cuore con la V) sotto la testa; colore del corpo a piacere |
 | `stampa/drago_snodato.3mf` | ~190 × 80 × 9,8 mm | corpo → bianco (occhi, venature ali) → nero | 9 snodi ±28°; corna e ali sulla parte davanti; logo sotto |
 | `stampa/hotdog_snodato.3mf` | 110 × 30 × 8,8 mm | pane 0–5 → wurstel 5–8 → senape 8–8,8 | linea PIN-UP; 7 snodi ±15°; logo PIN-UP inciso sotto. Sopra ogni snodo il wurstel fa un piccolo **ponte** (~6 mm) che le Bambu stampano senza supporti |
 | `stampa/patatine_ciondolo.3mf` | 27 × 15 × 47 mm | rosso 0–22 → bianco 22–27 → giallo 27–47 | linea PIN-UP; stemma tondo PIN-UP inciso sul davanti; anellino per il portachiavi |
@@ -80,7 +80,7 @@ Controlli: serpente, drago e hot dog senza compenetrazioni da dritti e piegati, 
 
 | File | Misure | Colori | Note |
 |---|---|---|---|
-| `stampa/serpente_tondo.3mf` + `serpente_tondo_occhi.3mf` | 201 × 26 × 14,5 mm | corpo a piacere; occhi bianco + pupilla nera | testa triangolare bombata, corpo a tubo affusolato, coda a punta; 12 snodi ±28°; logo Emozioni in 3D sotto la testa |
+| `stampa/serpente_tondo.3mf` + `serpente_tondo_occhi.3mf` | 201 × 26 × 14,5 mm | corpo a piacere; occhi bianco + pupilla nera | testa triangolare bombata, corpo a tubo affusolato, coda a punta; 12 snodi ±28°; marchio (cuore con la V) sotto la testa |
 | `stampa/hotdog_tondo.3mf` | 103 × 26 × 18,8 mm | pane 0–8 → wurstel 8–18 → senape 18–18,8 | linea PIN-UP; wurstel tondo sul panino tondo; 7 snodi ±10°; logo PIN-UP inciso sotto |
 | `stampa/calamaro.3mf` + `calamaro_occhi.3mf` | 29 × 31 × 87 mm | corpo a piacere; occhi bianco + nero | mantello a punta con pinne, anellino in cima, 10 tentacoli da 4 perline (2 con la paletta); colonnina centrale da staccare |
 

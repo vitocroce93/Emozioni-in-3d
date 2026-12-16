@@ -103,7 +103,7 @@ def main():
     buchi.append(cerca(zona, CrossSection.circle(3.5), (0, sb[1] + 0.12 * h)))                 # cavo, in basso
     for bu in buchi:
         retro = retro - Manifold.extrude(bu, RETRO + 1).translate([0, 0, -0.5])
-    retro = incidi_marchio(retro, dritto, 0.2 * w, larg_min=0.12 * w, prof=0.6,
+    retro = incidi_marchio(retro, dritto, 0.25 * w, larg_min=0.12 * w, prof=0.8,
                            evita=CrossSection.batch_boolean(buchi, OpType.Add), vicino=(0, 0))
 
     # --- montaggio (per le immagini): frontale dentro il guscio, retro girato dietro

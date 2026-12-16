@@ -146,7 +146,7 @@ def main():
     buchi = CrossSection.batch_boolean([foro] + asole, OpType.Add).mirror([0, 1])
     # marchio in proporzione alla lampada: circa un quinto della lunghezza, mai più di 2/3 dell'altezza
     larg_logo = min(0.2 * (sb[2] - sb[0]), 0.65 * (sb[3] - sb[1]))
-    retro = incidi_marchio(retro, sag.mirror([0, 1]), larg_logo, larg_min=0.6 * larg_logo, prof=0.6, evita=buchi)
+    retro = incidi_marchio(retro, sag.mirror([0, 1]), larg_logo, larg_min=0.6 * larg_logo, prof=0.8, evita=buchi)
 
     os.makedirs(os.path.join(QUI, "parti"), exist_ok=True); os.makedirs(os.path.join(QUI, "stampa"), exist_ok=True)
     for f in os.listdir(os.path.join(QUI, "parti")):

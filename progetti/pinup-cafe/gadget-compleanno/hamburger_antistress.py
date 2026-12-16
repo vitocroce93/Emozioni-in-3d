@@ -35,7 +35,7 @@ ANG = 45.0                   # inclinazione del taglio
 
 # quote (mm) degli strati, dal piatto in su: pane | carne | insalata | pomodoro | pane
 Z_PANE1, Z_CARNE, Z_INS, Z_POM, Z_TOP = 12.0, 21.0, 25.0, 28.6, 54.0
-LOGO_LARGO = 34.0            # logo "Emozioni in 3D" inciso sotto
+LOGO_LARGO = 28.0            # marchio (cuore con la V) inciso sotto
 sys.path.insert(0, os.path.join(QUI, "..", "..", "..", "strumenti"))
 from marchio import logo_emozioni  # noqa: E402
 

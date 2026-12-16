@@ -2,7 +2,7 @@
 
 ![Collezione](rendering/collezione.jpg)
 
-Linea di oggetti a facce piatte, tutti disegnati da noi: nessuna licenza di terzi, si possono vendere liberamente. Ogni pezzo è cavo e ha il logo **Emozioni in 3D inciso sotto il fondo**.
+Linea di oggetti a facce piatte, tutti disegnati da noi: nessuna licenza di terzi, si possono vendere liberamente. Ogni pezzo è cavo e ha il marchio (**solo il cuore con la V**, senza scritta) **inciso sotto il fondo**: il più grande che il fondo permette (≈46 mm sul vaso, ≈23 mm sul mini), profondo 1 mm, così si legge anche stampato sul piatto ruvido.
 
 ## Stili
 

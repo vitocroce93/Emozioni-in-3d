@@ -3,8 +3,9 @@
     from marchio import logo_emozioni
     cs = logo_emozioni(34)        # larghezza in mm, centrato nell'origine
 
-Il tratto minimo è 0,5 mm quando il logo è largo 40 mm: sotto i ~28 mm i dettagli
-del cuore geometrico diventano troppo fini per un ugello da 0,4.
+Di default restituisce solo il cuore con la V (senza la scritta): il tratto minimo è
+circa 0,9 mm con il cuore largo 40 mm, quindi regge bene fino a ~18 mm.
+Con con_scritta=True restituisce il logo completo (tratto minimo 0,5 mm a 40 mm).
 """
 import json, os
 import numpy as np, cv2
@@ -12,18 +13,31 @@ from manifold3d import CrossSection, FillRule
 
 _DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "loghi")
 
-def logo_emozioni(larghezza):
+# sulle stampe va solo il cuore con la V, senza la scritta "Emozioni in 3D" (righe 0-1030 dell'immagine)
+CUORE_RIGHE, CUORE_COLONNE = (0, 1030), (456, 1557)
+
+def logo_emozioni(larghezza, con_scritta=False):
+    """Marchio centrato nell'origine, largo `larghezza` mm. Di default solo il cuore con la V
+    (circa largo 1,1 x alto 1); con_scritta=True dà il logo completo con "Emozioni in 3D"."""
     info = json.load(open(os.path.join(_DIR, "emozioni_in_3d.json")))
     px, W, H = info["mm_per_px"], info["px_w"], info["px_h"]
     m = (cv2.imread(os.path.join(_DIR, "emozioni_in_3d_unico.png"), 0) > 127).astype(np.uint8)
+    larg_px = W
+    if not con_scritta:
+        r0, r1 = CUORE_RIGHE; c0, c1 = CUORE_COLONNE
+        m = np.pad(m[r0:r1, c0:c1], 4)
+        H, W = m.shape
+        larg_px = c1 - c0
     cnts, _ = cv2.findContours(m, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
     polys = []
     for c in cnts:
         c = cv2.approxPolyDP(c, 0.7, True).reshape(-1, 2).astype(float)
         if len(c) >= 3:
             polys.append(np.column_stack([(c[:, 0] + 0.5 - W / 2) * px, (H / 2 - c[:, 1] - 0.5) * px]))
-    s = larghezza / info["width_mm"]
-    return CrossSection(polys, FillRule.EvenOdd).scale([s, s])
+    s = larghezza / (larg_px * px)
+    cs = CrossSection(polys, FillRule.EvenOdd).scale([s, s])
+    b = cs.bounds()
+    return cs.translate([-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2])
 
 
 def incidi_marchio(corpo, zona, larg_max=34.0, larg_min=14.0, prof=0.6, evita=None, vicino=(0.0, 0.0), passo=1.0):

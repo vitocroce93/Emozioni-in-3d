@@ -5,7 +5,7 @@
 ![Dall'alto](rendering/cuore_geometrico_alto.jpg)
 ![Versione rosa](rendering/cuore_geometrico_rosa.jpg)
 
-Vaso che **visto dall'alto è un cuore**. Le pareti sono fatte di triangoli piatti, come nei vasi geometrici "origami": 8 file di triangoli, ogni fila sfalsata di mezzo passo e alternativamente in fuori e in dentro, così si formano le pieghe a zig-zag. Sul fianco di un lobo c'è un **pannello a rombo incassato** con il logo **Emozioni in 3D inciso** (0,9 mm).
+Vaso che **visto dall'alto è un cuore**. Le pareti sono fatte di triangoli piatti, come nei vasi geometrici "origami": 8 file di triangoli, ogni fila sfalsata di mezzo passo e alternativamente in fuori e in dentro, così si formano le pieghe a zig-zag. Sul fianco di un lobo c'è un **pannello a rombo incassato** con il marchio (cuore con la V) **inciso** (0,9 mm).
 
 - Misure: **circa 107 × 94 × 92 mm**; parete 2,2 mm; fondo 2,6 mm; bocca aperta a cuore.
 - File: `stampa/cuore_geometrico.3mf` (un colore).
@@ -34,7 +34,7 @@ blender -b -P render.py -- out.png 64 "#A9C3B0" tre_quarti cuore_geometrico -150
 
 ![Cuore a vaso](rendering/cuore_vaso_tavola.jpg)
 
-Cuore in piedi, bombato davanti e dietro, rivestito di cubetti (texture "a pixel"), cavo, con bocca ovale nell'incavo tra i due lobi e fondo piatto. Sul davanti una zona liscia con il logo **Emozioni in 3D inciso in rientranza** (0,9 mm).
+Cuore in piedi, bombato davanti e dietro, rivestito di cubetti (texture "a pixel"), cavo, con bocca ovale nell'incavo tra i due lobi e fondo piatto. Sul davanti una zona liscia con il marchio (cuore con la V) **inciso in rientranza** (0,9 mm).
 
 - Misure: **95 × 62 × 80 mm**; bocca 28 × 15 mm; parete 2,2 mm; fondo 2,4 mm.
 - Cubetti da 3,4 mm (dimensioni leggermente variabili, su griglia).

@@ -70,11 +70,11 @@ def stella(r, punte=5, rientro=0.48):
     rr = np.where(np.arange(2 * punte) % 2 == 0, r, r * rientro)
     return CrossSection([np.column_stack([rr * np.cos(ang), rr * np.sin(ang)])]).offset(-1.0, R_).offset(1.0, R_)
 
-def logo_sotto(sezione_fondo, larg=34.0):
+def logo_sotto(sezione_fondo, larg=50.0, prof=0.8):
     """logo inciso sotto il fondo, specchiato, largo quanto il fondo permette"""
     while larg > 16 and (logo_emozioni(larg).offset(1.0, R_) - sezione_fondo.offset(-2.5, R_)).area() > 0.5:
         larg -= 1.0
-    return Manifold.extrude(logo_emozioni(larg).mirror([1, 0]), 0.61).translate([0, 0, -0.01])
+    return Manifold.extrude(logo_emozioni(larg).mirror([1, 0]), prof + 0.01).translate([0, 0, -0.01])
 
 def quadrato_tondo(lato, r):
     return CrossSection.square([lato - 2 * r, lato - 2 * r], True).offset(r, R_)
@@ -206,7 +206,7 @@ def orsetto(nome, numero="1", scala=1.1):
     P, incl = np.array([17.5, -15.5, 17.5]), 15.0
     fessura = scatola(-1.7, 1.7, -1.2, 1.2, -4.0, 60.0).rotate([0, incl, 0]).translate(P.tolist())
     base = corpo - vuoto + col.translate([0, 0, ZN]) - fessura
-    base = base - logo_sotto(base.slice(0.2), 22.0)
+    base = base - logo_sotto(base.slice(0.2), 40.0)
 
     # bavaglino con il nome, sulla pancia tra le zampe
     fuori1 = ellissoide(RX + 1.0, RY + 1.0, RZ + 1.0, (0, 0, ZC))

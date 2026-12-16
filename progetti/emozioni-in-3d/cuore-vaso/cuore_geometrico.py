@@ -28,7 +28,7 @@ ap.add_argument("--punti", type=int, default=18, help="vertici per anello (trian
 ap.add_argument("--piega", type=float, default=0.12, help="sporgenza/rientranza degli anelli alterni")
 ap.add_argument("--parete", type=float, default=2.2)
 ap.add_argument("--fondo", type=float, default=2.6)
-ap.add_argument("--logo", type=float, default=28.0, help="larghezza del logo in mm")
+ap.add_argument("--logo", type=float, default=24.0, help="larghezza del logo in mm")
 ap.add_argument("--incisione", type=float, default=0.9)
 ap.add_argument("--uscita", default="cuore_geometrico")
 a = ap.parse_args()

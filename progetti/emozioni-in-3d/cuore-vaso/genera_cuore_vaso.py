@@ -123,7 +123,7 @@ taglio_sotto = Manifold.cube([400, 400, Z_TAGLIO + 1]).translate([-200, -200, -1
 esterno = (corpo + pelle_cubica) - Manifold.cube([400, 400, 400]).translate([-200, -200, -400 + Z_TAGLIO])
 
 # --- logo inciso nella zona liscia
-logo = logo_emozioni(34.0).translate([0, ZC])
+logo = logo_emozioni(28.0).translate([0, ZC])
 prisma = Manifold.extrude(logo, 200).rotate([90, 0, 0])            # verso -Y (davanti)
 incisione = (corpo - sotto_pelle) ^ prisma ^ Manifold.cube([400, 400, 400]).translate([-200, -400, -100])
 vaso = esterno - cavita - incisione
