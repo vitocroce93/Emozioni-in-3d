@@ -25,7 +25,7 @@
 - Nome, data, colore e scritta: servono i campi di personalizzazione sulla pagina prodotto (passo successivo).
 - Mancano ancora i prodotti senza prezzo: Natale, decorazioni torte, prodotti per attività.
 
-## Correzione foto vasi (v2)
+## Correzione foto vasi (v3)
 Le foto dei vasi avevano lo sfondo trasparente (bianco su bianco) e quelle «con piantina» mostravano solo la piantina.
-Ora: fondo caldo #F3ECE6 con ombra, piantina sovrapposta al vaso. File con suffisso `-v2`.
-`foto_vasi_v2.zip` (57 foto) + `correzione_vasi.csv` (i 6 prodotti dei vasi).
+Ora: render a colori (vasi-geometrici/render_negozio.py), un colore per stile, ombra morbida su fondo #F3ECE6. File con suffisso `-v3`.
+`foto_vasi_v3.zip` (57 foto) + `correzione_vasi.csv` (i 6 prodotti dei vasi).
