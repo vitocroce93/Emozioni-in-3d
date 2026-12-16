@@ -7,12 +7,13 @@ Uso:  python3 genera_csv.py                         → CSV senza foto + cartell
                                                      Contenuti → File, tolto il nome del file, es.
                                                      https://cdn.shopify.com/s/files/1/0123/4567/8901/files/)"""
 import argparse, csv, json, os, shutil
-from PIL import Image
+from PIL import Image, ImageFilter
 QUI = os.path.dirname(os.path.abspath(__file__))
 SITO = os.path.join(QUI, "..", "bomboniere-comunione-cresima", "sito")
 REND = os.path.join(QUI, "..", "bomboniere-comunione-cresima", "rendering")
 FOTO = os.path.join(QUI, "foto")
 VENDOR = "Emozioni in 3D"
+FONDO = "#F3ECE6"          # fondo delle foto con sfondo trasparente (vasi)
 
 COLS = ["Handle", "Title", "Body (HTML)", "Vendor", "Product Category", "Type", "Tags", "Published",
         "Option1 Name", "Option1 Value", "Option2 Name", "Option2 Value", "Option3 Name", "Option3 Value",
@@ -39,12 +40,23 @@ COL_BOMB = "oro, argento, rosa, azzurro, lilla"
 COL_VASI = "bianco, salvia, rosa cipria, cielo, vaniglia, lilla, albicocca, grigio, terracotta"
 eur = lambda x: f"{x:.2f}"
 
-def foto(src, nome):
-    """copia/converte la foto in foto/<nome>.jpg e restituisce il nome del file"""
+def foto(src, nome, sopra=None):
+    """copia/converte la foto in foto/<nome>.jpg e restituisce il nome del file.
+    sopra: livello trasparente da sovrapporre (la piantina sopra il vaso)"""
     os.makedirs(FOTO, exist_ok=True)
     im = Image.open(src)
+    if sopra:
+        im = im.convert("RGBA"); im.alpha_composite(Image.open(sopra).convert("RGBA").resize(im.size))
     if im.mode in ("RGBA", "LA", "P"):
-        im = im.convert("RGBA"); bg = Image.new("RGB", im.size, "white"); bg.paste(im, mask=im.split()[-1]); im = bg
+        # sfondo trasparente: fondo caldo chiaro + ombra morbida, così i pezzi bianchi si vedono
+        nome += "-v2"
+        im = im.convert("RGBA"); a = im.split()[-1]
+        W, H = im.size; L = int(max(W, H) * 1.12)
+        bg = Image.new("RGB", (L, L), FONDO)
+        ombra = Image.new("L", (L, L), 0); ombra.paste(a, ((L - W) // 2 + int(W * .02), (L - H) // 2 + int(H * .03)))
+        ombra = ombra.filter(ImageFilter.GaussianBlur(W * .025)).point(lambda v: int(v * .28))
+        bg.paste(Image.new("RGB", (L, L), "#8A7A70"), (0, 0), ombra)
+        bg.paste(im.convert("RGB"), ((L - W) // 2, (L - H) // 2), a); im = bg
     im.convert("RGB").save(os.path.join(FOTO, nome + ".jpg"), quality=90)
     return nome + ".jpg"
 
@@ -144,7 +156,7 @@ def main():
     # --- Fioriera (con o senza piantina)
     h = "fioriera-geometrica"; imm, var = [], []
     for k, n, d in STV:
-        f0 = foto(os.path.join(V, f"fioriera_{k}.webp"), f"{h}-{k}"); f1 = foto(os.path.join(V, f"fioriera_{k}__pianta.webp"), f"{h}-{k}-pianta")
+        f0 = foto(os.path.join(V, f"fioriera_{k}.webp"), f"{h}-{k}"); f1 = foto(os.path.join(V, f"fioriera_{k}.webp"), f"{h}-{k}-pianta", os.path.join(V, f"fioriera_{k}__pianta.webp"))
         imm += [(url(f1), f"Fioriera stile {n} con piantina"), (url(f0), f"Fioriera stile {n}")]
         var += [((n, "Con piantina grassa"), 22 + 3.5, 200, url(f1)), ((n, "Senza piantina"), 22, 110, url(f0))]
     corpo = html("Fioriera geometrica stampata in 3D, per vasetti da 8,5 cm. Con o senza piantina grassa.",
@@ -159,7 +171,7 @@ def main():
         imm, var = [], []
         for k, n, d in STV:
             f0 = foto(os.path.join(V, f"{ogg}_{k}.webp"), f"{h}-{k}")
-            f1 = foto(os.path.join(V, f"{ogg}_{k}__pianta.webp"), f"{h}-{k}-pianta") if con_pianta else None
+            f1 = foto(os.path.join(V, f"{ogg}_{k}.webp"), f"{h}-{k}-pianta", os.path.join(V, f"{ogg}_{k}__pianta.webp")) if con_pianta else None
             imm.append((url(f1 or f0), f"{nome} stile {n}"))
             for q, p in zip(FASCE, L):
                 if con_pianta:
