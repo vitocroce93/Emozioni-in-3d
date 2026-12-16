@@ -65,6 +65,25 @@ def html(*par, lista=None):
     if lista: s += "<ul>" + "".join(f"<li>{x}</li>" for x in lista) + "</ul>"
     return s
 
+NEG = os.path.join(QUI, "..", "vasi-geometrici", "rendering", "negozio")
+
+def foto_neg(base, nome):
+    """render a colori con ombra (vasi-geometrici/render_negozio.py) sul fondo caldo; ombra alleggerita"""
+    os.makedirs(FOTO, exist_ok=True)
+    im = Image.open(os.path.join(NEG, base + ".png")).convert("RGBA")
+    r, g, b, a = im.split()
+    lum = Image.merge("RGB", (r, g, b)).convert("L")
+    # dove c'è solo ombra (pixel scuri semitrasparenti) l'ombra si alleggerisce
+    a = Image.eval(a, lambda v: v)  # copia
+    pa, pl = a.load(), lum.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            if pa[x, y] < 250 and pl[x, y] < 40: pa[x, y] = int(pa[x, y] * 0.55)
+    im.putalpha(a)
+    bg = Image.new("RGBA", im.size, FONDO); bg.alpha_composite(im)
+    nome += "-v3"; bg.convert("RGB").save(os.path.join(FOTO, nome + ".jpg"), quality=90)
+    return nome + ".jpg"
+
 PERS = "<p><strong>Personalizzazione:</strong> dopo aver scelto le opzioni, scrivi nei campi qui sotto {campi}. " \
        "Entro 48 ore ti mandiamo la foto della bozza: correzioni gratuite finché non sei soddisfatto.</p>"
 
@@ -146,17 +165,17 @@ def main():
             ("portacandela", "Portacandela geometrico", "Ø 7 × 5 cm, per lumino LED Ø 39 mm", 12, 50, STV)):
         h = ogg + "-geometrico"; imm, var = [], []
         for k, n, d in stili:
-            f = foto(os.path.join(V, f"{ogg}_{k}.webp"), f"{h}-{k}")
+            f = foto_neg(f"{ogg}_{k}", f"{h}-{k}")
             imm.append((url(f), f"{nome} stile {n}")); var.append(((n,), prezzo, gr, url(f)))
         corpo = html(f"{nome} stampato in 3D, in {len(stili)} stili diversi. Bello da solo o in set con gli altri pezzi dello stesso stile.",
-                     lista=[f"Misure: {mis}", f"Colori: {COL_VASI}", "Su richiesta: nome o logo inciso"]) + PERS.format(campi="il colore (e il nome, se lo vuoi inciso)")
+                     lista=[f"Misure: {mis}", f"Colori: {COL_VASI}", "Su richiesta: nome o logo inciso", "Nelle foto ogni stile è in un colore diverso: puoi sceglierlo in tutti i colori"]) + PERS.format(campi="il colore (e il nome, se lo vuoi inciso)")
         prodotto(righe, h, nome, corpo, "Casa", ["vasi", "casa", "idee regalo"], ["Stile"], var, imm,
                  (f"{nome} stampato in 3D", f"{nome} in stile origami, spirale, stella, cristallo e altri, in 9 colori."))
 
     # --- Fioriera (con o senza piantina)
     h = "fioriera-geometrica"; imm, var = [], []
     for k, n, d in STV:
-        f0 = foto(os.path.join(V, f"fioriera_{k}.webp"), f"{h}-{k}"); f1 = foto(os.path.join(V, f"fioriera_{k}.webp"), f"{h}-{k}-pianta", os.path.join(V, f"fioriera_{k}__pianta.webp"))
+        f0 = foto_neg(f"fioriera_{k}", f"{h}-{k}"); f1 = foto_neg(f"fioriera_{k}_pianta", f"{h}-{k}-pianta")
         imm += [(url(f1), f"Fioriera stile {n} con piantina"), (url(f0), f"Fioriera stile {n}")]
         var += [((n, "Con piantina grassa"), 22 + 3.5, 200, url(f1)), ((n, "Senza piantina"), 22, 110, url(f0))]
     corpo = html("Fioriera geometrica stampata in 3D, per vasetti da 8,5 cm. Con o senza piantina grassa.",
@@ -170,8 +189,8 @@ def main():
             ("fioriera_mini", "mini-vasetto-piantina", "Mini vasetto con piantina", MINIF, "Ø 7–8 × 5,6 cm, nome e data incisi, vasetto da 5,5 cm", True)):
         imm, var = [], []
         for k, n, d in STV:
-            f0 = foto(os.path.join(V, f"{ogg}_{k}.webp"), f"{h}-{k}")
-            f1 = foto(os.path.join(V, f"{ogg}_{k}.webp"), f"{h}-{k}-pianta", os.path.join(V, f"{ogg}_{k}__pianta.webp")) if con_pianta else None
+            f0 = foto_neg(f"{ogg}_{k}", f"{h}-{k}")
+            f1 = foto_neg(f"{ogg}_{k}_pianta", f"{h}-{k}-pianta") if con_pianta else None
             imm.append((url(f1 or f0), f"{nome} stile {n}"))
             for q, p in zip(FASCE, L):
                 if con_pianta:
