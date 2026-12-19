@@ -31,12 +31,16 @@ def glifo(font, ch):
     polys = [np.column_stack([c[:, 0, 0], -c[:, 0, 1]]).astype(float) for c in cnts if len(c) >= 3]
     return CrossSection(polys, FillRule.EvenOdd).simplify(0.5)
 
-def lettere(font, alto, largo, grasso):
-    """ogni lettera sta dentro alto x largo mm, senza deformarla; il tratto ingrassato di `grasso` per lato"""
+def lettere(font, alto, largo, grasso, alt_min=0.0, alt_mai=0.0):
+    """ogni lettera sta dentro alto x largo mm, senza deformarla; il tratto ingrassato di `grasso` per lato.
+    Con alt_min > 0: le minuscole (n, e) sono tutte alte alt_min mm, come in una scritta vera, e la
+    maiuscola alta alt_mai mm."""
     out = {}
     for ch in LETTERE:
         cs = glifo(font, ch)
         b = cs.bounds(); k = min((alto - 2 * grasso) / (b[3] - b[1]), (largo - 2 * grasso) / (b[2] - b[0]))
+        if alt_min > 0:
+            k = ((alt_mai if ch.isupper() else alt_min) - 2 * grasso) / (b[3] - b[1])
         cs = cs.scale([k, k]); b = cs.bounds()
         out[ch] = cs.translate([-(b[0] + b[2]) / 2, -b[1]]).offset(grasso, JoinType.Round)
     return out
@@ -67,6 +71,8 @@ def main():
     ap.add_argument("--grasso", type=float, default=0.5, help="ingrasso del tratto per lato (i tratti sottili del corsivo)")
     ap.add_argument("--spuntone", type=float, default=20.0, help="lunghezza degli spuntoni")
     ap.add_argument("--torta-d", type=float, default=200.0); ap.add_argument("--torta-h", type=float, default=100.0)
+    ap.add_argument("--minuscole", type=float, default=0.0, help="altezza comune di n ed e (mm); 0 = ogni lettera larga --largo")
+    ap.add_argument("--maiuscola", type=float, default=0.0, help="altezza della O (mm), con --minuscole")
     ap.add_argument("--nome", default="", help="suffisso dei file, es. grande")
     ap.add_argument("--stampa", action="store_true", help="scrive anche il 3MF in stampa/")
     a = ap.parse_args()
@@ -75,7 +81,7 @@ def main():
     R = a.torta_d / 2; suf = f"_{a.nome}" if a.nome else ""
     os.makedirs(os.path.join(QUI, "parti"), exist_ok=True)
     for nome in a.font.split(","):
-        lt = lettere(FONT[nome], a.alto, a.largo, a.grasso)
+        lt = lettere(FONT[nome], a.alto, a.largo, a.grasso, a.minuscole, a.maiuscola or a.minuscole * 1.2)
         torta, piatti, larghezze = [], [], []
         for ch, cs0 in lt.items():
             cs = cs0.mirror([1, 0])                    # faccia a vista sul piatto (z=0): disegno specchiato
