@@ -23,6 +23,15 @@ python3 genera_lettere.py --font great_vibes --largo 90 --alto 120 --spess 5 --g
 Le proposte piccole (7,5 cm, Great Vibes e Cookie) sono in `anteprime/great_vibes.png` e `anteprime/cookie.png`
 (`python3 genera_lettere.py`). I font (OFL) sono in `font/`.
 
+## Scelta della cliente: versione piccola
+
+![piccola](anteprime/fotomontaggio_piccola_confronto.jpg)
+
+La cliente ha disegnato la scritta sulla foto: circa 9 × 4,5 cm. File: `stampa/lettere_one_great_vibes_piccola.3mf`
+- O 38 × 37 mm · n 38 × 30 mm · e 38 × 47 mm · spesse 4 mm, 3 spuntoni Ø 3 mm lunghi 2 cm
+- Sul piatto 86 × 94 mm, circa 8 g di PLA rosso
+- `python3 genera_lettere.py --font great_vibes --largo 38 --alto 50 --spess 4 --grasso 0.5 --spuntone 20 --torta-d 250 --torta-h 150 --nome piccola --stampa`
+
 ## Fotomontaggio sulla torta della cliente
 
 ![confronto](anteprime/fotomontaggio_confronto.jpg)
