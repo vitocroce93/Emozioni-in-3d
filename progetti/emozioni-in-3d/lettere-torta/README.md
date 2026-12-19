@@ -22,3 +22,11 @@ python3 genera_lettere.py --font great_vibes --largo 90 --alto 120 --spess 5 --g
 
 Le proposte piccole (7,5 cm, Great Vibes e Cookie) sono in `anteprime/great_vibes.png` e `anteprime/cookie.png`
 (`python3 genera_lettere.py`). I font (OFL) sono in `font/`.
+
+## Fotomontaggio sulla torta della cliente
+
+![confronto](anteprime/fotomontaggio_confronto.jpg)
+
+Lettere renderizzate con la stessa prospettiva della foto (camera ricavata dai bordi della torta, `fotomontaggio.py`).
+- 9 cm: `stampa/lettere_one_great_vibes_grande.3mf` (~53 g)
+- 7,5 cm: `stampa/lettere_one_great_vibes_media.3mf` (~38 g)
