@@ -40,6 +40,11 @@ for f in SCENE:
         o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
         o.data.use_auto_smooth = True; o.data.auto_smooth_angle = math.radians(32)
         o.data.materials.append(mat(p["colore"], 0.55 if p["colore"].upper() == "#2A2426" else 0.42))
+        if p.get("metallo"):                          # monete e oggetti metallici
+            o.data.materials.clear(); mm = bpy.data.materials.new("met" + p["colore"]); mm.use_nodes = True
+            bb = mm.node_tree.nodes["Principled BSDF"]; bb.inputs["Base Color"].default_value = rgb(p["colore"])
+            bb.inputs["Metallic"].default_value = 1.0; bb.inputs["Roughness"].default_value = 0.3
+            o.data.materials.append(mm)
         if p["colore"].upper() in ACCESO:            # parti che fanno luce (lampade)
             b = o.data.materials[-1].node_tree.nodes["Principled BSDF"]
             b.inputs["Emission Color" if "Emission Color" in b.inputs else "Emission"].default_value = rgb(p["colore"])
