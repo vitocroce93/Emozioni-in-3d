@@ -12,3 +12,20 @@ Davanti, a filo, il valore di ogni canale nel secondo colore. Sotto, il cuore Em
 - Stampa: com'è, fondo sul piatto, niente supporti; strato 0,2 mm
 
 Rigenerare: `python3 genera_portamonete.py [--lungo 180] [--colore nero] [--scritte bianco]`
+
+# Portamonete tondo per le consegne
+
+![anteprima](anteprime/portamonete_tondo.jpg)
+
+Da tenere in una mano. Sei tubi verticali in cerchio (2 € davanti, poi in senso orario 1 €, 50, 20, 10, 5 cent):
+- **si caricano da sopra** (imbocco svasato);
+- **escono sotto**: col pollice nella tacca del fondo si spinge la moneta di sotto verso l'esterno; la **fessura** nella
+  parete è alta lo spessore di quella moneta + 0,55 mm, quindi ne esce **una sola** alla volta;
+- il valore è scritto sopra ogni fessura (secondo colore, a filo); il vuoto centrale è aperto sotto e chiuso sopra.
+
+- Ø 87 × 95 mm, circa 190 g di PLA (4 pareti, 15%)
+- Capienza: ~42 da 2 €, 39 da 1 €, 38 da 50 c, 43 da 20 c, 47 da 10 c, 55 da 5 c (circa 158 €)
+- `stampa/portamonete_tondo.3mf` (rosso + scritte bianche). In piedi, fondo sul piatto, niente supporti
+  (la fessura e l'imbocco sono ponti corti). Strato 0,2 mm.
+
+Rigenerare: `python3 genera_dispenser.py [--alto 95] [--colore rosso] [--scritte bianco]`
