@@ -5,7 +5,7 @@
   (FERMO) così il SumUp sporge e si prende con due dita; ai due lati corti della tasca due TACCHE per le dita.
 - Davanti 3 tubi (2 €, 1 €, 50 c), dietro 3 tubi (20, 10, 5 c): si caricano da sopra, sotto ogni tubo una
   FESSURA alta una sola moneta sulla parete esterna e una TACCA per il pollice nel fondo.
-- Il valore è scritto sopra ogni fessura (secondo colore, a filo). Sotto il cuore Emozioni in 3D.
+- Il valore è scritto SOPRA, accanto a ogni tubo (secondo colore solo negli ultimi 3 strati). Sotto il cuore.
 
     python3 genera_portamonete_sumup.py [--sumup 83x83x17.6] [--gioco 0.7] [--alto 75] [--sporge 28]
 Misure del SumUp Solo dal manuale (83 x 83 x 17,6 mm): VERIFICARLE col calibro e passarle con --sumup.
@@ -25,7 +25,8 @@ COLORI.update({"nero": "#1C1C1C", "bianco": "#F4F4F0", "rosso": "#C8202F"})
 DAVANTI = [("2€", 25.75, 2.20), ("1€", 23.25, 2.33), ("50c", 24.25, 2.38)]
 DIETRO = [("20c", 22.25, 2.14), ("10c", 19.75, 1.93), ("5c", 21.25, 1.67)]
 G_TUBO = 1.2       # in più sul diametro del tubo
-PARETE = 2.4       # pareti esterne
+PARETE = 2.4       # pareti esterne sui lati corti
+FASCIA = 8.5       # parete davanti e dietro: sopra ci sono i valori delle monete
 FRA = 1.8          # pareti interne minime
 FONDO = 2.4
 FESSURA = 0.55     # fessura = spessore moneta + questo
@@ -47,7 +48,7 @@ def main():
     z_fermo = H + a.sporge - sh                              # fondo della tasca
     assert z_fermo >= FONDO, "il SumUp non sporge abbastanza: aumenta --alto o riduci --sporge"
     rmax = max(d + G_TUBO for _, d, _ in DAVANTI + DIETRO) / 2
-    Y = TY + 2 * (FRA + 2 * rmax + PARETE)
+    Y = TY + 2 * (FRA + 2 * rmax + FASCIA)
     righe = []
     for fila in (DAVANTI, DIETRO):
         righe.append(sum(d + G_TUBO for _, d, _ in fila) + FRA * (len(fila) - 1))
@@ -61,7 +62,7 @@ def main():
         x = -X / 2 + PARETE + spazio
         for (lab, d, t), w in zip(fila, larg):
             r = w / 2; xc = x + r; x += w + spazio
-            yc = verso * (Y / 2 - PARETE - r)                         # tubo appoggiato alla parete esterna
+            yc = verso * (Y / 2 - FASCIA - r)                         # tubo appoggiato alla fascia esterna
             tubo = Manifold.cylinder(H, r, r, 96).translate([xc, yc, FONDO])
             h_f = t + FESSURA
             y0, y1 = sorted([yc, verso * (Y / 2 + 1)])
@@ -72,13 +73,13 @@ def main():
                   Manifold.cylinder(FONDO + 0.02, POLLICE / 2, POLLICE / 2, 48).translate([xc, ys, -0.01])
             imb = Manifold.cylinder(2.0, r, r + 1.6, 96).translate([xc, yc, H - 2.0 + 0.01])
             vuoti += [tubo, fess, tac, imb]
-            # scritta sulla faccia esterna sopra la fessura
-            cs = testo_2d(lab, FONT, min(w - 4, 16.0), 7.5)
-            if verso < 0:   # faccia davanti (-Y), letta da davanti
-                pr = Manifold.extrude(cs, INLAY + 0.01).rotate([90, 0, 0]).translate([xc, -Y / 2 + INLAY, FONDO + h_f + 8])
-            else:           # faccia dietro (+Y), letta da dietro
-                pr = Manifold.extrude(cs.mirror([1, 0]), INLAY + 0.01).rotate([90, 0, 0]).translate([xc, Y / 2 + 0.01, FONDO + h_f + 8])
-            scritte.append(pr)
+            # valore SOPRA, sulla fascia tra il tubo e il bordo: il secondo colore è solo negli ultimi strati
+            libero = FASCIA - 1.6                                    # tolto l'imbocco svasato
+            cs = testo_2d(lab, FONT, min(w - 2, 18.0), libero - 1.4)
+            if verso > 0:
+                cs = cs.rotate(180)                                  # quelli dietro si leggono da dietro
+            yt = verso * (Y / 2 - libero / 2 - 0.2)
+            scritte.append(Manifold.extrude(cs, INLAY + 0.01).translate([xc, yt, H - INLAY]))
             tubi_info.append((lab, d, t, h_f, int((H - FONDO) / t)))
     # tasca del SumUp + fermo sotto + tacche per le dita sui lati corti
     tasca = Manifold.cube([TX, TY, H]).translate([-TX / 2, -TY / 2, z_fermo])
@@ -107,7 +108,7 @@ def main():
         larg = [d + G_TUBO for _, d, _ in fila]
         spazio = (X - 2 * PARETE - sum(larg)) / (len(fila) + 1); x = -X / 2 + PARETE + spazio
         for (lab, d, t), w in zip(fila, larg):
-            r = w / 2; xc = x + r; x += w + spazio; yc = verso * (Y / 2 - PARETE - r)
+            r = w / 2; xc = x + r; x += w + spazio; yc = verso * (Y / 2 - FASCIA - r)
             k = "rame" if lab == "5c" else ("argento" if lab == "2€" else "oro")
             m = int((H - FONDO) * 0.6 / t)
             mon[k].append(Manifold.cylinder(m * t, d / 2, d / 2, 64).translate([xc, yc, FONDO]))
