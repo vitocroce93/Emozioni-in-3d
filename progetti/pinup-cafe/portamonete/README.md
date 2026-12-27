@@ -29,3 +29,18 @@ Da tenere in una mano. Sei tubi verticali in cerchio (2 € davanti, poi in sens
   (la fessura e l'imbocco sono ponti corti). Strato 0,2 mm.
 
 Rigenerare: `python3 genera_dispenser.py [--alto 95] [--colore rosso] [--scritte bianco]`
+
+# Portamonete con SumUp Solo
+
+![anteprima](anteprime/portamonete_sumup.jpg)
+
+Blocco rettangolare 89 × 81 × 75 mm. Al centro la **tasca per il SumUp Solo** in piedi: si infila da sopra e si
+appoggia su un **fermo** a 20 mm dal fondo, così sporge 28 mm e si prende con due dita; ai lati corti due **tacche
+per le dita**. Davanti 3 tubi (2 €, 1 €, 50 c), dietro 3 tubi (20, 10, 5 c), che funzionano come nel portamonete
+tondo: carico da sopra, una moneta alla volta da sotto col pollice.
+
+- Tasca 84,4 × 19,0 mm per un SumUp di 83 × 83 × 17,6 mm (misure del manuale, **da verificare col calibro**)
+- Capienza ~122 €: 32 da 2 €, 31 da 1 €, 30 da 50 c, 33 da 20 c, 37 da 10 c, 43 da 5 c
+- Circa 170 g di PLA; `stampa/portamonete_sumup.3mf` (rosso + scritte bianche), in piedi, senza supporti
+
+Rigenerare: `python3 genera_portamonete_sumup.py --sumup 83x83x17.6 [--gioco 0.7] [--alto 75] [--sporge 28]`
