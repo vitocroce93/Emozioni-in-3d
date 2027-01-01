@@ -5,6 +5,7 @@ Emozioni in 3D - Linea "Vasi geometrici".
 STILI (tutti disegnati da noi):
   origami, spirale, stella, cristallo, origami_spirale, onda   -> costruiti ad anelli di triangoli piatti
   nido                                                         -> nido d'ape: esagoni in rilievo
+  pietra                                                       -> pietra grezza: poche grandi facce piatte messe a caso
 
 OGGETTI per ogni stile:
   vaso         ~ 13 cm, logo Emozioni in 3D inciso sotto il fondo
@@ -72,6 +73,7 @@ STILI = {
     "origami_spirale": (origami_spirale, 12, 12, (0.80, 1.0, 0.86, 0.5),  "#E9D8A6"),
     "onda":            (onda,            20, 26, (0.84, 1.0, 0.88, 0.5),  "#C9B6D9"),
     "nido":            (None,             0,  0, None,                     "#F2C48D"),
+    "pietra":          ("pietra",         0,  0, (0.66, 1.0, 0.56, 0.45), "#6E6760"),
 }
 #  oggetto: altezza, raggio, parete, fondo, profilo (None = quello dello stile)
 OGGETTI = {
@@ -125,6 +127,33 @@ def manifold_da(verts, tri):
     assert m.status().name == "NoError" and m.volume() > 0, m.status()
     return m
 
+# ------------------------------------------------------------------ pietra grezza
+def guscio_pietra(H, R, prof, tagli=28, seme=7):
+    """come il vetro tagliato a mano: un uovo liscio (profilo del vaso) tagliato da piani messi a caso,
+    che lasciano grandi facce piatte irregolari. Stesso seme = stessa pietra (un lotto di bomboniere tutte uguali)."""
+    rng = np.random.default_rng(seme)
+    pts = []
+    for u in np.linspace(0, 1, 40):
+        r = R * bombato(u, *prof)
+        for a in np.linspace(0, 2 * np.pi, 72, endpoint=False):
+            pts.append((r * np.cos(a), r * np.sin(a), u * H))
+    P = np.array(pts)
+    uovo = Manifold.hull_points(P.tolist())
+    # direzioni dei tagli: sparse su tutta la superficie laterale (non sul fondo e sulla bocca, che restano piatti)
+    g = np.pi * (3 - np.sqrt(5))
+    tagli_m = []
+    for i in range(tagli):
+        zc = 0.82 - 1.64 * (i + 0.5) / tagli + rng.uniform(-0.06, 0.06)   # componente verticale della normale
+        phi = i * g + rng.uniform(-0.35, 0.35)
+        n = np.array([np.sqrt(1 - zc * zc) * np.cos(phi), np.sqrt(1 - zc * zc) * np.sin(phi), zc])
+        c = P - np.array([0, 0, H / 2])
+        d = (c @ n).max() * rng.uniform(0.88, 0.94)                          # quanto si taglia
+        L = 4 * max(H, R)
+        lama = Manifold.cube([L, L, L]).translate([-L / 2, -L / 2, 0])        # semispazio z > 0
+        th = np.degrees(np.arccos(np.clip(n[2], -1, 1))); ph = np.degrees(np.arctan2(n[1], n[0]))
+        tagli_m.append(lama.rotate([0, th, 0]).rotate([0, 0, ph]).translate((np.array([0, 0, H / 2]) + n * d).tolist()))
+    return uovo - Manifold.batch_boolean(tagli_m, OpType.Add)
+
 # ------------------------------------------------------------------ nido d'ape
 def guscio_nido(H, R):
     """cilindro a 36 facce rivestito di esagoni a punta in rilievo, con fianchi a 45 gradi"""
@@ -176,6 +205,8 @@ def costruisci(stile, oggetto, nome="", data="", vuoto=False, R=None):
     funz, M, N0, prof_stile, _ = STILI[stile]
     if funz is None:
         est = guscio_nido(H, R * 0.9)
+    elif funz == "pietra":
+        est = guscio_pietra(H, R, prof_ogg or prof_stile)
     else:
         prof = prof_ogg or prof_stile
         N = max(3, int(round(N0 * (H / 130.0) * (42.0 / R))))

@@ -90,3 +90,13 @@ python3 genera_vasi.py --oggetti vaso --stili origami,onda --nome "Greta|e Cloè
 `|` manda a capo. Su vaso e portapenne pannello e scritta sono 1,6 volte quelli dei mini.
 Lo stile **stella** non è adatto: le costole profonde tagliano la scritta.
 ![Greta e Cloè](rendering/vaso_greta_cloe.jpg)
+
+## Stile Pietra
+
+![set pietra](rendering/set_pietra.jpg)
+
+Come il vetro tagliato a mano: un uovo liscio tagliato da 28 piani messi a caso, che lasciano grandi facce piatte
+irregolari. Stesso seme = stessa pietra, quindi un lotto di bomboniere esce tutto uguale.
+File: `stampa/mini_pietra.3mf` (bomboniera 7 cm, ~19 g), `vaso_pietra`, `portacandela_pietra`, `portapenne_pietra`.
+Rigenerare: `python3 genera_vasi.py --stili pietra --oggetti mini --nome "Giulia" --data "12 · 05 · 2027"`.
+Colori consigliati: PLA opaco (matte) grigio fumo, antracite, tortora, salvia.
