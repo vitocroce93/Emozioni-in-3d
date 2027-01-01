@@ -97,6 +97,7 @@ Lo stile **stella** non è adatto: le costole profonde tagliano la scritta.
 
 Come il vetro tagliato a mano: un uovo liscio tagliato da 28 piani messi a caso, che lasciano grandi facce piatte
 irregolari. Stesso seme = stessa pietra, quindi un lotto di bomboniere esce tutto uguale.
+Senza nome e data: la pietra resta pulita, solo il cuore sotto il fondo.
 File: `stampa/mini_pietra.3mf` (bomboniera 7 cm, ~19 g), `vaso_pietra`, `portacandela_pietra`, `portapenne_pietra`.
-Rigenerare: `python3 genera_vasi.py --stili pietra --oggetti mini --nome "Giulia" --data "12 · 05 · 2027"`.
+Rigenerare: `python3 genera_vasi.py --stili pietra --oggetti mini,vaso,portacandela,portapenne --nome "" --data ""`.
 Colori consigliati: PLA opaco (matte) grigio fumo, antracite, tortora, salvia.
